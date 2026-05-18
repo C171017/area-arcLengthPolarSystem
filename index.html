@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Area & Arc Length in Polar Coordinates</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+  <style>
+    :root {
+      --bg: #0d1117; --surface: #161b22; --surface2: #21262d;
+      --border: #30363d; --text: #e6edf3; --muted: #8b949e;
+      --purple: #a855f7; --purple-d: #7c3aed;
+      --blue: #3b82f6; --cyan: #22d3ee; --green: #22c55e;
+      --amber: #fbbf24; --red: #f87171;
+      --grad: linear-gradient(135deg,#7c3aed,#3b82f6);
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.75}
+
+    /* ── NAV ── */
+    nav{position:fixed;top:0;width:100%;z-index:999;background:rgba(13,17,23,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.5rem;height:58px;gap:2rem}
+    .nav-brand{font-weight:800;font-size:1rem;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+    .nav-links{display:flex;gap:.25rem;list-style:none}
+    .nav-links a{color:var(--muted);text-decoration:none;font-size:.82rem;padding:.35rem .75rem;border-radius:6px;transition:all .2s}
+    .nav-links a:hover{color:var(--text);background:var(--surface2)}
+    @media(max-width:700px){.nav-links{display:none}}
+
+    /* ── LAYOUT ── */
+    main{max-width:1080px;margin:0 auto;padding:74px 1.5rem 5rem}
+
+    /* ── HERO ── */
+    .hero{text-align:center;padding:4rem 0 3rem}
+    .hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:900;line-height:1.15;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:1rem}
+    .hero p{font-size:1.1rem;color:var(--muted);max-width:580px;margin:0 auto 2rem}
+    .pills{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+    .pill{background:var(--surface);border:1px solid var(--border);padding:.3rem .9rem;border-radius:999px;font-size:.8rem;color:var(--muted)}
+
+    /* ── SECTION ── */
+    .sec{margin-bottom:4rem}
+    .sec-hd{display:flex;align-items:center;gap:1rem;margin-bottom:1.75rem}
+    .sec-num{width:38px;height:38px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;flex-shrink:0}
+    .sec-title{font-size:1.6rem;font-weight:800}
+    .divider{height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:3rem 0}
+
+    /* ── CARD ── */
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.25rem}
+    .card-title{font-size:1rem;font-weight:700;color:var(--purple);margin-bottom:.9rem}
+
+    /* ── FORMULA BOX ── */
+    .formula-box{background:var(--surface2);border:1px solid var(--purple-d);border-radius:10px;padding:1.5rem 1.5rem 1.25rem;text-align:center;margin:1.5rem 0;position:relative}
+    .formula-box::before{content:attr(data-label);position:absolute;top:-11px;left:18px;background:var(--purple-d);color:#fff;font-size:.7rem;font-weight:700;padding:2px 10px;border-radius:4px;letter-spacing:.05em}
+    .formula-box .desc{font-size:.82rem;color:var(--muted);margin-top:.75rem;text-align:left}
+
+    /* ── CANVAS WIDGETS ── */
+    .viz-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:1.25rem}
+    .viz-wrap canvas{display:block;width:100%;height:auto}
+    .viz-bar{padding:.75rem 1.25rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:.9rem;align-items:center;background:var(--surface)}
+    .ctrl{display:flex;flex-direction:column;gap:.25rem;min-width:130px}
+    .ctrl label{font-size:.72rem;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+    .ctrl .val{font-size:.8rem;color:var(--cyan);font-family:monospace}
+    input[type=range]{width:100%;accent-color:var(--purple);height:4px}
+    select{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.35rem .7rem;border-radius:6px;font-size:.82rem;cursor:pointer}
+    .btn{background:var(--grad);border:none;color:#fff;padding:.38rem 1rem;border-radius:7px;font-size:.82rem;font-weight:700;cursor:pointer;transition:opacity .2s;white-space:nowrap}
+    .btn:hover{opacity:.82}
+    .btn.sec-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+    .stats{display:flex;flex-wrap:wrap;gap:.75rem;padding:.75rem 1.25rem;border-top:1px solid var(--border);background:var(--surface)}
+    .stat{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.6rem 1rem;flex:1;min-width:110px}
+    .stat .slbl{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+    .stat .sval{font-size:1.2rem;font-weight:700;color:var(--purple);font-family:monospace}
+
+    /* ── DERIVATION ── */
+    .steps{counter-reset:s}
+    .step{display:flex;gap:1rem;margin-bottom:1.4rem}
+    .step::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--surface2);border:2px solid var(--purple-d);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;flex-shrink:0;color:var(--purple);margin-top:2px}
+    .step-body{flex:1}
+    .step-body p{margin-bottom:.4rem;font-size:.93rem}
+
+    /* ── ACCORDION ── */
+    details{border:1px solid var(--border);border-radius:10px;margin-bottom:.9rem;overflow:hidden}
+    summary{padding:.9rem 1.25rem;cursor:pointer;font-weight:700;font-size:.95rem;background:var(--surface2);list-style:none;display:flex;justify-content:space-between;align-items:center;user-select:none}
+    summary::-webkit-details-marker{display:none}
+    summary::after{content:'▸';color:var(--purple);transition:transform .2s;font-size:1rem}
+    details[open] summary::after{transform:rotate(90deg)}
+    .det-body{padding:1.25rem 1.5rem}
+
+    /* ── EXAMPLE ── */
+    .eg{border-left:3px solid var(--cyan);background:rgba(34,211,238,.06);border-radius:0 8px 8px 0;padding:.9rem 1.1rem;margin-bottom:.9rem}
+    .eg-title{font-weight:700;color:var(--cyan);font-size:.88rem;margin-bottom:.5rem}
+    .eg p{font-size:.88rem;color:var(--muted);margin-bottom:.3rem}
+
+    /* ── INFO / NOTE ── */
+    .info{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.3);border-radius:8px;padding:.85rem 1.1rem;margin:.9rem 0;font-size:.88rem}
+    .info strong{color:var(--blue)}
+
+    /* ── LINKS GRID ── */
+    .links-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
+    .lcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem;text-decoration:none;color:inherit;display:block;transition:all .2s}
+    .lcard:hover{border-color:var(--purple);transform:translateY(-2px)}
+    .lbadge{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:4px;margin-bottom:.5rem;letter-spacing:.04em}
+    .lbadge.vid{background:rgba(248,113,113,.15);color:var(--red)}
+    .lbadge.txt{background:rgba(59,130,246,.15);color:var(--blue)}
+    .lbadge.app{background:rgba(34,197,94,.15);color:var(--green)}
+    .lcard-title{font-weight:700;font-size:.92rem;margin-bottom:.4rem}
+    .lcard-desc{font-size:.8rem;color:var(--muted)}
+
+    /* ── KATEX dark ── */
+    .katex{color:var(--text)!important}
+
+    /* ── Highlight ── */
+    .hl{color:var(--amber);font-weight:700}
+
+    /* ── Two-col ── */
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+    @media(max-width:700px){.two-col{grid-template-columns:1fr}}
+
+    /* ── Progress bar strip for area sweep ── */
+    .sweep-bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin:.5rem 0}
+    .sweep-fill{height:100%;background:var(--grad);border-radius:3px;transition:width .05s}
+
+    /* ── tooltip ── */
+    .tooltip-wrap{position:relative;display:inline-block}
+    .tooltip-wrap:hover .tip{display:block}
+    .tip{display:none;position:absolute;bottom:120%;left:50%;transform:translateX(-50%);background:#000;color:#fff;font-size:.75rem;padding:.3rem .7rem;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:10}
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">🌀 Polar Calculus</span>
+  <ul class="nav-links">
+    <li><a href="#basics">Polar Basics</a></li>
+    <li><a href="#area">Area</a></li>
+    <li><a href="#arclength">Arc Length</a></li>
+    <li><a href="#examples">Examples</a></li>
+    <li><a href="#links">Resources</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<div class="hero">
+  <h1>Area & Arc Length<br>in Polar Coordinates</h1>
+  <p>An interactive guide to understanding, deriving, and computing polar area and arc length — with live visualizations.</p>
+  <div class="pills">
+    <span class="pill">📐 Conceptual Understanding</span>
+    <span class="pill">🔢 Formula Derivation</span>
+    <span class="pill">🎮 Interactive Visualizations</span>
+    <span class="pill">📝 Worked Examples</span>
+  </div>
+</div>
+
+<!-- ═══════════════════ §1 POLAR BASICS ═══════════════════ -->
+<section class="sec" id="basics">
+  <div class="sec-hd">
+    <div class="sec-num">1</div>
+    <div class="sec-title">Polar Coordinates — Quick Review</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">What is a Polar Coordinate?</div>
+    <p>Instead of describing a point by its horizontal and vertical distances \((x,y)\), polar coordinates describe it by a <span class="hl">distance from the origin</span> \(r\) and an <span class="hl">angle from the positive \(x\)-axis</span> \(\theta\).</p>
+    <br>
+    <p>The conversion between the two systems is:</p>
+    <div class="formula-box" data-label="CONVERSION">
+      $$x = r\cos\theta \qquad y = r\sin\theta$$
+      $$r^2 = x^2 + y^2 \qquad \tan\theta = \frac{y}{x}$$
+    </div>
+    <p>A <strong>polar curve</strong> is expressed as \(r = f(\theta)\): the radius changes as the angle sweeps around.</p>
+  </div>
+
+  <!-- Polar explorer canvas -->
+  <div class="viz-wrap">
+    <canvas id="basicCanvas" width="760" height="340"></canvas>
+    <div class="viz-bar">
+      <div class="ctrl">
+        <label>r (radius) <span class="val" id="basic-r-val">1.50</span></label>
+        <input type="range" id="basic-r" min="0" max="3" step="0.05" value="1.5">
+      </div>
+      <div class="ctrl">
+        <label>θ (angle) <span class="val" id="basic-t-val">45°</span></label>
+        <input type="range" id="basic-t" min="0" max="360" step="1" value="45">
+      </div>
+      <div style="flex:1;min-width:200px;font-size:.82rem;color:var(--muted)">
+        Point: <span id="basic-coords" style="color:var(--cyan);font-family:monospace"></span>
+      </div>
+    </div>
+  </div>
+  <p class="info"><strong>Try it:</strong> Drag the sliders to move the point around the polar plane. Notice how \(r\) sets the distance and \(\theta\) sets the direction.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ §2 AREA ═══════════════════ -->
+<section class="sec" id="area">
+  <div class="sec-hd">
+    <div class="sec-num">2</div>
+    <div class="sec-title">Area in Polar Coordinates</div>
+  </div>
+
+  <!-- 2a Understanding -->
+  <div class="card">
+    <div class="card-title">2.1 — Understanding: Why Sectors?</div>
+    <p>In Cartesian coordinates we slice regions into thin <em>rectangles</em>. In polar coordinates the natural slice is a thin <em>sector</em> (a pie-slice shape), because the coordinates sweep angularly.</p>
+    <br>
+    <p>A sector with a tiny angular width \(d\theta\) and radius \(r\) has area:</p>
+    $$dA = \frac{1}{2}r^2\,d\theta$$
+    <p>This is just the formula for a circle sector \(A=\tfrac{1}{2}r^2\theta\) with \(\theta\to d\theta\). Adding up all infinitesimal sectors from \(\alpha\) to \(\beta\) gives the total area.</p>
+    <br>
+    <p style="color:var(--muted);font-size:.9rem">The interactive below shows this Riemann-sum approximation. Increase \(n\) to watch the sectors converge to the true area.</p>
+  </div>
+
+  <!-- Riemann sum visualizer -->
+  <div class="viz-wrap">
+    <canvas id="riemannCanvas" width="760" height="360"></canvas>
+    <div class="viz-bar">
+      <div class="ctrl">
+        <label>Curve</label>
+        <select id="rs-curve">
+          <option value="cardioid">Cardioid: r = 1+cos θ</option>
+          <option value="rose4">4-Petal Rose: r = cos(2θ)</option>
+          <option value="circle">Circle: r = 1</option>
+          <option value="limacon">Limaçon: r = 0.5+cos θ</option>
+          <option value="lemniscate">Lemniscate: r = √|cos 2θ|</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Sectors n = <span class="val" id="rs-n-val">8</span></label>
+        <input type="range" id="rs-n" min="2" max="80" step="1" value="8">
+      </div>
+      <button class="btn" id="rs-animate">▶ Animate n</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="slbl">Approx Area (sectors)</div><div class="sval" id="rs-approx">—</div></div>
+      <div class="stat"><div class="slbl">Exact Area (integral)</div><div class="sval" id="rs-exact">—</div></div>
+      <div class="stat"><div class="slbl">Error</div><div class="sval" id="rs-error">—</div></div>
+    </div>
+  </div>
+
+  <!-- 2b Formula -->
+  <div class="card">
+    <div class="card-title">2.2 — The Formula</div>
+    <div class="formula-box" data-label="POLAR AREA">
+      $$\boxed{A = \frac{1}{2}\int_{\alpha}^{\beta} \bigl[r(\theta)\bigr]^2\,d\theta}$$
+      <div class="desc">
+        where \(r(\theta)\) is the polar curve, \(\alpha\) and \(\beta\) are the starting and ending angles of the region being enclosed.
+        <ul style="margin-top:.5rem;padding-left:1.2rem">
+          <li>For a <strong>full curve</strong> that closes on itself, integrate over the full period (e.g.\ \(0\) to \(2\pi\) for a cardioid).</li>
+          <li>For a <strong>petal</strong> of a rose, find the angles where \(r=0\) and integrate between them.</li>
+          <li>For the <strong>area between two curves</strong>, use \(A=\frac{1}{2}\int_\alpha^\beta(r_{\text{outer}}^2 - r_{\text{inner}}^2)\,d\theta\).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2c Derivation -->
+  <div class="card">
+    <div class="card-title">2.3 — Derivation (step by step)</div>
+    <details open>
+      <summary>Expand full derivation</summary>
+      <div class="det-body">
+        <div class="steps">
+          <div class="step">
+            <div class="step-body">
+              <p><strong>Set up a Riemann sum.</strong> Divide \([\alpha,\beta]\) into \(n\) equal sub-intervals, each of angular width \(\Delta\theta = \tfrac{\beta-\alpha}{n}\). Choose a sample angle \(\theta_i^*\) in each sub-interval.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-body">
+              <p><strong>Area of one sector.</strong> The \(i\)-th sector is nearly a circular sector of radius \(r_i^* = r(\theta_i^*)\) and angle \(\Delta\theta\). A sector of a full circle of radius \(R\) and angle \(\phi\) has area \(\frac{1}{2}R^2\phi\), so:</p>
+              $$\Delta A_i \approx \frac{1}{2}\bigl[r(\theta_i^*)\bigr]^2\,\Delta\theta$$
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-body">
+              <p><strong>Sum all sectors.</strong></p>
+              $$A \approx \sum_{i=1}^{n} \frac{1}{2}\bigl[r(\theta_i^*)\bigr]^2\,\Delta\theta$$
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-body">
+              <p><strong>Take the limit \(n\to\infty\).</strong> As \(\Delta\theta\to 0\) the sum becomes a definite integral by the definition of the Riemann integral:</p>
+              $$A = \lim_{n\to\infty}\sum_{i=1}^{n}\frac{1}{2}\bigl[r(\theta_i^*)\bigr]^2\Delta\theta = \frac{1}{2}\int_{\alpha}^{\beta}\bigl[r(\theta)\bigr]^2\,d\theta \qquad \blacksquare$$
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <strong>Why \(\tfrac{1}{2}\)?</strong> It comes from the area of a circular sector \(A_\text{sector}=\tfrac{1}{2}r^2\theta\), which itself comes from \(\tfrac{\theta}{2\pi}\cdot\pi r^2\). The factor of \(\tfrac{1}{2}\) is always present and easy to forget!
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- 2d Interactive calculator -->
+  <div class="card">
+    <div class="card-title">2.4 — Interactive Area Calculator</div>
+    <p style="color:var(--muted);font-size:.9rem;margin-bottom:1rem">Select a curve and drag the angle sliders to define the integration region. The shaded area and its numerical value update in real time.</p>
+  </div>
+  <div class="viz-wrap">
+    <canvas id="areaCanvas" width="760" height="380"></canvas>
+    <div class="viz-bar">
+      <div class="ctrl">
+        <label>Curve</label>
+        <select id="area-curve">
+          <option value="cardioid">Cardioid: r = 1+cos θ</option>
+          <option value="rose4">Rose petal: r = cos(2θ)</option>
+          <option value="circle">Circle: r = 1.5</option>
+          <option value="limacon">Limaçon: r = 0.5+cos θ</option>
+          <option value="spiral">Spiral: r = θ/(2π)</option>
+          <option value="lemniscate">Lemniscate: r=√|cos 2θ|</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>α (start) <span class="val" id="area-a-val">0°</span></label>
+        <input type="range" id="area-alpha" min="0" max="360" step="1" value="0">
+      </div>
+      <div class="ctrl">
+        <label>β (end) <span class="val" id="area-b-val">360°</span></label>
+        <input type="range" id="area-beta" min="0" max="720" step="1" value="360">
+      </div>
+      <button class="btn" id="area-sweep-btn">▶ Sweep</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="slbl">α</div><div class="sval" id="area-stat-a">0 rad</div></div>
+      <div class="stat"><div class="slbl">β</div><div class="sval" id="area-stat-b">2π rad</div></div>
+      <div class="stat"><div class="slbl">Area</div><div class="sval" id="area-stat-v">—</div></div>
+    </div>
+  </div>
+
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ §3 ARC LENGTH ═══════════════════ -->
+<section class="sec" id="arclength">
+  <div class="sec-hd">
+    <div class="sec-num">3</div>
+    <div class="sec-title">Arc Length in Polar Coordinates</div>
+  </div>
+
+  <!-- 3a Understanding -->
+  <div class="card">
+    <div class="card-title">3.1 — Understanding: Tiny Chord Lengths</div>
+    <p>Arc length is computed by summing infinitesimal chord lengths along the curve. In polar coordinates the position vector \(\mathbf{r}\) traces a path as \(\theta\) changes. Converting to parametric form:</p>
+    $$x(\theta) = r(\theta)\cos\theta, \qquad y(\theta) = r(\theta)\sin\theta$$
+    <p style="margin-top:.75rem">The arc length formula for parametric curves gives us exactly the polar arc length formula after simplification (see derivation below).</p>
+    <div class="info"><strong>Key idea:</strong> The infinitesimal arc element \(ds\) has two contributions — the radial change \(dr\) as the curve moves in/out, and the tangential displacement \(r\,d\theta\) as the angle sweeps. These combine via the Pythagorean theorem: \(ds = \sqrt{dr^2 + r^2\,d\theta^2}\).</div>
+  </div>
+
+  <!-- 3b Formula -->
+  <div class="card">
+    <div class="card-title">3.2 — The Formula</div>
+    <div class="formula-box" data-label="POLAR ARC LENGTH">
+      $$\boxed{L = \int_{\alpha}^{\beta}\sqrt{\,r(\theta)^2 + \left(\frac{dr}{d\theta}\right)^{\!2}}\;d\theta}$$
+      <div class="desc">
+        where \(\dfrac{dr}{d\theta} = r'(\theta)\) is the derivative of the radial function.
+        <ul style="margin-top:.5rem;padding-left:1.2rem">
+          <li>Both \(r^2\) and \((r')^2\) must be non-negative (they always are), so the integrand is always real.</li>
+          <li>For a <strong>circle</strong> \(r=a\), we get \(r'=0\) and \(L = \int_0^{2\pi}a\,d\theta = 2\pi a\) ✓</li>
+          <li>This integral often lacks a closed form; numerical methods (like Simpson's rule) are frequently needed.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3c Derivation -->
+  <div class="card">
+    <div class="card-title">3.3 — Derivation (step by step)</div>
+    <details open>
+      <summary>Expand full derivation</summary>
+      <div class="det-body">
+        <div class="steps">
+          <div class="step">
+            <div class="step-body">
+              <p><strong>Parametric arc length.</strong> For any parametric curve \((x(\theta),y(\theta))\), the arc length from \(\alpha\) to \(\beta\) is:</p>
+              $$L = \int_{\alpha}^{\beta}\sqrt{\left(\frac{dx}{d\theta}\right)^{\!2}+\left(\frac{dy}{d\theta}\right)^{\!2}}\;d\theta$$
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-body">
+              <p><strong>Differentiate the conversion formulas.</strong> Using \(x=r\cos\theta\) and \(y=r\sin\theta\) with the product rule:</p>
+              $$\frac{dx}{d\theta} = r'\cos\theta - r\sin\theta, \qquad \frac{dy}{d\theta} = r'\sin\theta + r\cos\theta$$
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-body">
+              <p><strong>Square and add.</strong></p>
+              $$\left(\frac{dx}{d\theta}\right)^2+\left(\frac{dy}{d\theta}\right)^2$$
+              $$= (r')^2\cos^2\theta - 2rr'\cos\theta\sin\theta + r^2\sin^2\theta$$
+              $$\quad + (r')^2\sin^2\theta + 2rr'\sin\theta\cos\theta + r^2\cos^2\theta$$
+              <p>The cross terms cancel. Group the remaining terms:</p>
+              $$= (r')^2(\cos^2\theta+\sin^2\theta) + r^2(\sin^2\theta+\cos^2\theta) = (r')^2 + r^2$$
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-body">
+              <p><strong>Substitute back.</strong></p>
+              $$L = \int_{\alpha}^{\beta}\sqrt{r^2+(r')^2}\;d\theta = \int_{\alpha}^{\beta}\sqrt{r(\theta)^2+\left(\frac{dr}{d\theta}\right)^{\!2}}\;d\theta \qquad \blacksquare$$
+            </div>
+          </div>
+        </div>
+        <div class="info">
+          <strong>Geometric intuition:</strong> At each angle, the infinitesimal arc element satisfies \(ds^2 = dr^2 + (r\,d\theta)^2\). Dividing by \(d\theta^2\): \(\left(\dfrac{ds}{d\theta}\right)^2 = \left(\dfrac{dr}{d\theta}\right)^2 + r^2\). This is just the Pythagorean theorem on the infinitesimal right triangle with legs \(dr\) (radial) and \(r\,d\theta\) (tangential).
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- 3d Interactive -->
+  <div class="card">
+    <div class="card-title">3.4 — Interactive Arc Length Visualizer</div>
+    <p style="color:var(--muted);font-size:.9rem;margin-bottom:1rem">The highlighted segment shows the arc between angles \(\alpha\) and \(\beta\). The computed length is shown below.</p>
+  </div>
+  <div class="viz-wrap">
+    <canvas id="arcCanvas" width="760" height="380"></canvas>
+    <div class="viz-bar">
+      <div class="ctrl">
+        <label>Curve</label>
+        <select id="arc-curve">
+          <option value="cardioid">Cardioid: r = 1+cos θ</option>
+          <option value="rose4">Rose petal: r = cos(2θ)</option>
+          <option value="circle">Circle: r = 1.5</option>
+          <option value="limacon">Limaçon: r = 0.5+cos θ</option>
+          <option value="spiral">Spiral: r = θ/(2π)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>α (start) <span class="val" id="arc-a-val">0°</span></label>
+        <input type="range" id="arc-alpha" min="0" max="360" step="1" value="0">
+      </div>
+      <div class="ctrl">
+        <label>β (end) <span class="val" id="arc-b-val">360°</span></label>
+        <input type="range" id="arc-beta" min="0" max="720" step="1" value="360">
+      </div>
+      <button class="btn" id="arc-animate-btn">▶ Trace Arc</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="slbl">α</div><div class="sval" id="arc-stat-a">0 rad</div></div>
+      <div class="stat"><div class="slbl">β</div><div class="sval" id="arc-stat-b">2π rad</div></div>
+      <div class="stat"><div class="slbl">Arc Length L</div><div class="sval" id="arc-stat-v">—</div></div>
+    </div>
+  </div>
+
+  <!-- Comparison of infinitesimal elements -->
+  <div class="card" style="margin-top:1.25rem">
+    <div class="card-title">Comparing Area and Arc Length Elements</div>
+    <div class="two-col" style="gap:1rem;margin-top:.5rem">
+      <div style="background:var(--surface2);border-radius:8px;padding:1rem;border:1px solid var(--border)">
+        <div style="font-weight:700;color:var(--purple);margin-bottom:.5rem">Area Element \(dA\)</div>
+        $$dA = \frac{1}{2}r^2\,d\theta$$
+        <p style="font-size:.82rem;color:var(--muted);margin-top:.5rem">Shape: thin circular sector (pie-slice) of radius \(r\) and angle \(d\theta\)</p>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:1rem;border:1px solid var(--border)">
+        <div style="font-weight:700;color:var(--cyan);margin-bottom:.5rem">Arc Element \(ds\)</div>
+        $$ds = \sqrt{r^2 + \left(\frac{dr}{d\theta}\right)^{\!2}}\,d\theta$$
+        <p style="font-size:.82rem;color:var(--muted);margin-top:.5rem">Shape: hypotenuse of a right triangle with legs \(r\,d\theta\) and \(dr\)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ §4 EXAMPLES ═══════════════════ -->
+<section class="sec" id="examples">
+  <div class="sec-hd">
+    <div class="sec-num">4</div>
+    <div class="sec-title">Worked Examples</div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-title">Area Examples</div>
+
+        <details>
+          <summary>Area inside the cardioid \(r = 1+\cos\theta\)</summary>
+          <div class="det-body">
+            <div class="eg">
+              <div class="eg-title">Setup</div>
+              <p>The cardioid completes one full revolution for \(\theta\in[0,2\pi]\).</p>
+              $$A = \frac{1}{2}\int_0^{2\pi}(1+\cos\theta)^2\,d\theta$$
+            </div>
+            <div class="eg">
+              <div class="eg-title">Expand the integrand</div>
+              $$(1+\cos\theta)^2 = 1 + 2\cos\theta + \cos^2\theta$$
+              <p>Use \(\cos^2\theta = \tfrac{1+\cos 2\theta}{2}\):</p>
+              $$= \frac{3}{2} + 2\cos\theta + \frac{\cos 2\theta}{2}$$
+            </div>
+            <div class="eg">
+              <div class="eg-title">Integrate term by term</div>
+              $$A = \frac{1}{2}\left[\frac{3}{2}\theta + 2\sin\theta + \frac{\sin 2\theta}{4}\right]_0^{2\pi}$$
+              $$= \frac{1}{2}\cdot\frac{3}{2}\cdot 2\pi = \boxed{\frac{3\pi}{2} \approx 4.712}$$
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>Area of one petal of \(r = \cos(2\theta)\)</summary>
+          <div class="det-body">
+            <div class="eg">
+              <div class="eg-title">Find petal limits</div>
+              <p>One petal lies where \(r\ge 0\) in \([-\pi/4,\pi/4]\) (the rightward petal).</p>
+              $$A = \frac{1}{2}\int_{-\pi/4}^{\pi/4}\cos^2(2\theta)\,d\theta$$
+            </div>
+            <div class="eg">
+              <div class="eg-title">Use half-angle identity</div>
+              $$\cos^2(2\theta) = \frac{1+\cos 4\theta}{2}$$
+              $$A = \frac{1}{2}\cdot\frac{1}{2}\int_{-\pi/4}^{\pi/4}(1+\cos 4\theta)\,d\theta$$
+              $$= \frac{1}{4}\left[\theta + \frac{\sin 4\theta}{4}\right]_{-\pi/4}^{\pi/4} = \frac{1}{4}\cdot\frac{\pi}{2} = \boxed{\frac{\pi}{8} \approx 0.393}$$
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>Area between two curves</summary>
+          <div class="det-body">
+            <div class="eg">
+              <div class="eg-title">Inside \(r=2\), outside \(r=1+\cos\theta\)</div>
+              <p>Find intersection: \(2 = 1+\cos\theta \Rightarrow \theta = \pm\pi/2\).</p>
+              $$A = \frac{1}{2}\int_{-\pi/2}^{\pi/2}\bigl(4-(1+\cos\theta)^2\bigr)\,d\theta$$
+              <p>Expanding and integrating:</p>
+              $$= \frac{1}{2}\int_{-\pi/2}^{\pi/2}\!\!\!\left(\frac{5}{2}-2\cos\theta-\frac{\cos 2\theta}{2}\right)d\theta = \boxed{\frac{5\pi}{4}-2 \approx 1.927}$$
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-title">Arc Length Examples</div>
+
+        <details>
+          <summary>Arc length of the circle \(r = 3\)</summary>
+          <div class="det-body">
+            <div class="eg">
+              <div class="eg-title">Setup</div>
+              <p>\(r = 3\), \(r' = 0\), so:</p>
+              $$L = \int_0^{2\pi}\sqrt{9+0}\,d\theta = 3\cdot 2\pi = \boxed{6\pi}$$
+              <p>As expected: circumference of a circle of radius 3.</p>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>Arc length of the cardioid \(r = 1+\cos\theta\)</summary>
+          <div class="det-body">
+            <div class="eg">
+              <div class="eg-title">Find \(r'\)</div>
+              $$r' = -\sin\theta$$
+            </div>
+            <div class="eg">
+              <div class="eg-title">Form the integrand</div>
+              $$r^2+(r')^2 = (1+\cos\theta)^2+\sin^2\theta$$
+              $$= 1+2\cos\theta+\cos^2\theta+\sin^2\theta = 2+2\cos\theta$$
+              <p>Use \(2+2\cos\theta = 4\cos^2(\theta/2)\):</p>
+              $$\sqrt{r^2+(r')^2} = 2\left|\cos\tfrac{\theta}{2}\right|$$
+            </div>
+            <div class="eg">
+              <div class="eg-title">Integrate</div>
+              $$L = \int_0^{2\pi}2\left|\cos\tfrac{\theta}{2}\right|\,d\theta = 2\int_0^{2\pi}\cos\tfrac{\theta}{2}\,d\theta = 2\Big[2\sin\tfrac{\theta}{2}\Big]_0^{\pi}$$
+              $$= 4\cdot 1\cdot 2 = \boxed{8}$$
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>Arc length of the Archimedean spiral \(r = \theta\) on \([0,2\pi]\)</summary>
+          <div class="det-body">
+            <div class="eg">
+              <div class="eg-title">Setup</div>
+              <p>\(r=\theta\), \(r'=1\):</p>
+              $$L = \int_0^{2\pi}\sqrt{\theta^2+1}\,d\theta$$
+            </div>
+            <div class="eg">
+              <div class="eg-title">Evaluate (no closed form in elementary functions)</div>
+              <p>Use the formula \(\int\sqrt{u^2+1}\,du = \tfrac{1}{2}(u\sqrt{u^2+1}+\sinh^{-1}u)+C\):</p>
+              $$L = \frac{1}{2}\Big[\theta\sqrt{\theta^2+1}+\ln(\theta+\sqrt{\theta^2+1})\Big]_0^{2\pi}$$
+              $$\approx \boxed{21.256}$$
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ §5 LINKS ═══════════════════ -->
+<section class="sec" id="links">
+  <div class="sec-hd">
+    <div class="sec-num">5</div>
+    <div class="sec-title">Useful Resources</div>
+  </div>
+  <div class="links-grid">
+    <a class="lcard" href="https://www.khanacademy.org/math/ap-calculus-bc/bc-advanced-functions-new/bc-9-8/v/polar-coordinates-1" target="_blank" rel="noopener">
+      <div class="lbadge vid">VIDEO</div>
+      <div class="lcard-title">Khan Academy — Polar Area</div>
+      <div class="lcard-desc">Clear video introduction to computing areas in polar coordinates with examples.</div>
+    </a>
+    <a class="lcard" href="https://tutorial.math.lamar.edu/Classes/CalcII/PolarArea.aspx" target="_blank" rel="noopener">
+      <div class="lbadge txt">NOTES</div>
+      <div class="lcard-title">Paul's Online Math Notes — Polar Area</div>
+      <div class="lcard-desc">Comprehensive written notes on polar area with many worked examples. A classic free resource.</div>
+    </a>
+    <a class="lcard" href="https://tutorial.math.lamar.edu/Classes/CalcII/PolarArcLength.aspx" target="_blank" rel="noopener">
+      <div class="lbadge txt">NOTES</div>
+      <div class="lcard-title">Paul's Online Math Notes — Arc Length</div>
+      <div class="lcard-desc">Derivation and examples for arc length in polar coordinates.</div>
+    </a>
+    <a class="lcard" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">
+      <div class="lbadge app">INTERACTIVE</div>
+      <div class="lcard-title">Desmos Graphing Calculator</div>
+      <div class="lcard-desc">Plot any polar curve instantly. Try typing r=1+cos(θ) in polar mode to see it live.</div>
+    </a>
+    <a class="lcard" href="https://www.wolframalpha.com" target="_blank" rel="noopener">
+      <div class="lbadge app">INTERACTIVE</div>
+      <div class="lcard-title">Wolfram Alpha</div>
+      <div class="lcard-desc">Compute definite integrals symbolically. Try "area of cardioid r=1+cos t" or "arc length of r=cos(2t) from 0 to pi/2".</div>
+    </a>
+    <a class="lcard" href="https://openstax.org/books/calculus-volume-2/pages/7-4-area-and-arc-length-in-polar-coordinates" target="_blank" rel="noopener">
+      <div class="lbadge txt">TEXTBOOK</div>
+      <div class="lcard-title">OpenStax Calculus Vol. 2 — §7.4</div>
+      <div class="lcard-desc">Free open-source calculus textbook covering polar area and arc length with detailed explanations.</div>
+    </a>
+    <a class="lcard" href="https://www.youtube.com/watch?v=dv2H9Tm0O7Y" target="_blank" rel="noopener">
+      <div class="lbadge vid">VIDEO</div>
+      <div class="lcard-title">3Blue1Brown — Essence of Calculus</div>
+      <div class="lcard-desc">Visual intuition for calculus concepts that underpin the polar formulas.</div>
+    </a>
+    <a class="lcard" href="https://mathworld.wolfram.com/PolarCoordinates.html" target="_blank" rel="noopener">
+      <div class="lbadge txt">REFERENCE</div>
+      <div class="lcard-title">MathWorld — Polar Coordinates</div>
+      <div class="lcard-desc">Encyclopedic reference covering all aspects of polar coordinates, curves, and their properties.</div>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ══════════════════════════════════════════════
+   POLAR CURVE DEFINITIONS
+══════════════════════════════════════════════ */
+const CURVES = {
+  cardioid: {
+    r: t => 1 + Math.cos(t),
+    dr: t => -Math.sin(t),
+    label: 'r = 1+cos θ',
+    period: 2*Math.PI,
+    scale: 90
+  },
+  rose4: {
+    r: t => { const v = Math.cos(2*t); return v >= 0 ? v : 0; },
+    dr: t => { const v = Math.cos(2*t); return v >= 0 ? -2*Math.sin(2*t) : 0; },
+    label: 'r = cos(2θ)',
+    period: 2*Math.PI,
+    scale: 120
+  },
+  circle: {
+    r: t => 1.5,
+    dr: t => 0,
+    label: 'r = 1.5',
+    period: 2*Math.PI,
+    scale: 120
+  },
+  limacon: {
+    r: t => { const v = 0.5 + Math.cos(t); return Math.max(0, v); },
+    dr: t => { const v = 0.5 + Math.cos(t); return v >= 0 ? -Math.sin(t) : 0; },
+    label: 'r = 0.5+cos θ',
+    period: 2*Math.PI,
+    scale: 110
+  },
+  lemniscate: {
+    r: t => { const v = Math.cos(2*t); return v > 0 ? Math.sqrt(v) : 0; },
+    dr: t => { const v = Math.cos(2*t); return v > 0 ? -Math.sin(2*t)/Math.sqrt(v) : 0; },
+    label: 'r = √|cos 2θ|',
+    period: 2*Math.PI,
+    scale: 130
+  },
+  spiral: {
+    r: t => t / (2*Math.PI),
+    dr: t => 1 / (2*Math.PI),
+    label: 'r = θ/(2π)',
+    period: 2*Math.PI,
+    scale: 110
+  }
+};
+
+/* ══════════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════════ */
+function polToXY(r, t, cx, cy, sc) {
+  return [cx + r*Math.cos(t)*sc, cy - r*Math.sin(t)*sc];
+}
+
+function simpson(f, a, b, n=800) {
+  if (n % 2) n++;
+  const h = (b - a) / n;
+  let s = f(a) + f(b);
+  for (let i = 1; i < n; i++) {
+    s += (i % 2 === 0 ? 2 : 4) * f(a + i*h);
+  }
+  return s * h / 3;
+}
+
+function numDeriv(f, t, h=1e-7) {
+  return (f(t+h) - f(t-h)) / (2*h);
+}
+
+function computeArea(curve, a, b) {
+  const rf = curve.r;
+  return simpson(t => 0.5 * rf(t)**2, a, b);
+}
+
+function computeArcLen(curve, a, b) {
+  const rf = curve.r, drf = curve.dr;
+  return simpson(t => {
+    const r = rf(t), dr = drf(t);
+    return Math.sqrt(r*r + dr*dr);
+  }, a, b);
+}
+
+function drawGrid(ctx, cx, cy, sc, maxR, W, H) {
+  ctx.save();
+  // faint circles
+  ctx.strokeStyle = 'rgba(48,54,61,0.6)';
+  ctx.lineWidth = 0.8;
+  for (let r = 0.5; r <= maxR; r += 0.5) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r*sc, 0, Math.PI*2);
+    ctx.stroke();
+  }
+  // radial lines
+  for (let a = 0; a < Math.PI*2; a += Math.PI/6) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(a)*maxR*sc, cy - Math.sin(a)*maxR*sc);
+    ctx.stroke();
+  }
+  // axes
+  ctx.strokeStyle = 'rgba(139,148,158,0.5)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(W,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,H); ctx.stroke();
+  // radius labels
+  ctx.fillStyle = 'rgba(139,148,158,0.7)';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'center';
+  for (let r = 1; r <= maxR; r += 1) {
+    ctx.fillText(r, cx + r*sc + 3, cy - 3);
+  }
+  ctx.restore();
+}
+
+function drawPolarCurve(ctx, curve, cx, cy, sc, color='#a855f7', steps=1200) {
+  const rf = curve.r;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  let first = true;
+  for (let i = 0; i <= steps; i++) {
+    const t = (i/steps)*curve.period;
+    const r = rf(t);
+    if (r < 0) { first = true; continue; }
+    const [x, y] = polToXY(r, t, cx, cy, sc);
+    first ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    first = false;
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function fmtRad(v) {
+  const pi = Math.PI;
+  const fracs = [[1,'π'],[1/2,'π/2'],[1/3,'π/3'],[1/4,'π/4'],[2/3,'2π/3'],[3/4,'3π/4'],
+    [2,'2π'],[3/2,'3π/2'],[4/3,'4π/3'],[5/4,'5π/4'],[5/3,'5π/3'],[7/4,'7π/4']];
+  for (const [f,s] of fracs) {
+    if (Math.abs(v - f*pi) < 0.01) return s;
+  }
+  return v.toFixed(3) + ' rad';
+}
+
+/* ══════════════════════════════════════════════
+   §1 — BASICS CANVAS
+══════════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('basicCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2;
+  const sc = 80;
+
+  let r = 1.5, theta = Math.PI/4;
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    drawGrid(ctx, cx, cy, sc, 3, W, H);
+
+    // arc
+    ctx.save();
+    ctx.strokeStyle = 'rgba(251,191,36,0.4)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4,4]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r*sc, 0, -theta, true);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // angle arc
+    ctx.save();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 28, 0, -theta, true);
+    ctx.stroke();
+    // θ label
+    const midT = -theta/2;
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '13px serif';
+    ctx.fillText('θ', cx + 38*Math.cos(midT), cy + 38*Math.sin(midT));
+    ctx.restore();
+
+    // radial line
+    const [px, py] = polToXY(r, theta, cx, cy, sc);
+    ctx.save();
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6,4]);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,py); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // r label
+    ctx.save();
+    ctx.fillStyle = '#22d3ee';
+    ctx.font = '13px serif';
+    ctx.fillText('r', cx + (px-cx)*0.5 - 14, cy + (py-cy)*0.5);
+    ctx.restore();
+
+    // point
+    ctx.save();
+    ctx.fillStyle = '#a855f7';
+    ctx.shadowColor = '#a855f7';
+    ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    // coordinate labels
+    const cartX = r*Math.cos(theta), cartY = r*Math.sin(theta);
+    document.getElementById('basic-coords').textContent =
+      `(r,θ) = (${r.toFixed(2)}, ${(theta*180/Math.PI).toFixed(0)}°)  →  (x,y) = (${cartX.toFixed(3)}, ${cartY.toFixed(3)})`;
+  }
+
+  document.getElementById('basic-r').addEventListener('input', e => {
+    r = +e.target.value;
+    document.getElementById('basic-r-val').textContent = r.toFixed(2);
+    draw();
+  });
+  document.getElementById('basic-t').addEventListener('input', e => {
+    theta = +e.target.value * Math.PI / 180;
+    document.getElementById('basic-t-val').textContent = (+e.target.value).toFixed(0) + '°';
+    draw();
+  });
+  draw();
+})();
+
+/* ══════════════════════════════════════════════
+   §2 — RIEMANN SUM CANVAS
+══════════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('riemannCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W*0.5, cy = H*0.5;
+
+  let curveName = 'cardioid';
+  let n = 8;
+  let animating = false;
+  let animRaf = null;
+
+  function getCurve() { return CURVES[curveName]; }
+  function getSc() { return getCurve().scale; }
+
+  function getExactArea() {
+    const c = getCurve();
+    return computeArea(c, 0, c.period);
+  }
+
+  function getApproxArea() {
+    const c = getCurve();
+    const rf = c.r;
+    const period = c.period;
+    const dTheta = period / n;
+    let sum = 0;
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) * dTheta;
+      const r = rf(t);
+      sum += 0.5 * r*r * dTheta;
+    }
+    return sum;
+  }
+
+  function draw() {
+    const curve = getCurve();
+    const sc = getSc();
+    ctx.clearRect(0,0,W,H);
+    drawGrid(ctx, cx, cy, sc, 3.5, W, H);
+
+    const rf = curve.r;
+    const period = curve.period;
+    const dTheta = period / n;
+
+    // Draw sectors
+    for (let i = 0; i < n; i++) {
+      const t0 = i * dTheta;
+      const t1 = (i+1) * dTheta;
+      const tMid = (t0+t1)/2;
+      const r = rf(tMid);
+      if (r <= 0) continue;
+
+      ctx.save();
+      ctx.fillStyle = `hsla(${260 + i*4},80%,70%,0.35)`;
+      ctx.strokeStyle = `hsla(${260 + i*4},80%,70%,0.8)`;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r*sc, -t0, -t1, true);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw the actual curve on top
+    drawPolarCurve(ctx, curve, cx, cy, sc, '#a855f7', 1200);
+
+    // Update stats
+    const approx = getApproxArea();
+    const exact = getExactArea();
+    const err = Math.abs(approx - exact);
+    document.getElementById('rs-approx').textContent = approx.toFixed(4);
+    document.getElementById('rs-exact').textContent = exact.toFixed(4);
+    document.getElementById('rs-error').textContent = err.toFixed(4);
+  }
+
+  document.getElementById('rs-curve').addEventListener('change', e => {
+    curveName = e.target.value;
+    draw();
+  });
+  document.getElementById('rs-n').addEventListener('input', e => {
+    n = +e.target.value;
+    document.getElementById('rs-n-val').textContent = n;
+    draw();
+  });
+
+  const animBtn = document.getElementById('rs-animate');
+  animBtn.addEventListener('click', () => {
+    if (animating) {
+      animating = false;
+      cancelAnimationFrame(animRaf);
+      animBtn.textContent = '▶ Animate n';
+      return;
+    }
+    animating = true;
+    animBtn.textContent = '⏹ Stop';
+    n = 2;
+    document.getElementById('rs-n').value = n;
+    document.getElementById('rs-n-val').textContent = n;
+    function step() {
+      if (!animating) return;
+      draw();
+      n = Math.min(n + 1, 80);
+      document.getElementById('rs-n').value = n;
+      document.getElementById('rs-n-val').textContent = n;
+      if (n < 80) {
+        animRaf = setTimeout(() => requestAnimationFrame(step), 80);
+      } else {
+        animating = false;
+        animBtn.textContent = '▶ Animate n';
+      }
+    }
+    requestAnimationFrame(step);
+  });
+
+  draw();
+})();
+
+/* ══════════════════════════════════════════════
+   §2 — AREA CALCULATOR CANVAS
+══════════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('areaCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W*0.5, cy = H*0.52;
+
+  let curveName = 'cardioid';
+  let alpha = 0, beta = 2*Math.PI;
+  let sweepAnimating = false, sweepRaf = null;
+  let sweepAngle = 0;
+
+  function getCurve() { return CURVES[curveName]; }
+  function getSc() { return getCurve().scale; }
+
+  function draw(sweepB) {
+    const curve = getCurve();
+    const sc = getSc();
+    const b = sweepB !== undefined ? sweepB : beta;
+    ctx.clearRect(0,0,W,H);
+    drawGrid(ctx, cx, cy, sc, 3.5, W, H);
+
+    // Filled area
+    const rf = curve.r;
+    const steps = 800;
+    const span = b - alpha;
+    if (span > 0.001) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(124,58,237,0.25)';
+      ctx.strokeStyle = 'rgba(124,58,237,0.0)';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      for (let i = 0; i <= steps; i++) {
+        const t = alpha + (i/steps)*span;
+        const r = Math.max(0, rf(t));
+        const [x,y] = polToXY(r, t, cx, cy, sc);
+        i === 0 ? ctx.lineTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // boundary radial lines
+      const rA = Math.max(0, rf(alpha));
+      const rB = Math.max(0, rf(b));
+      const [axE, ayE] = polToXY(rA, alpha, cx, cy, sc);
+      const [bxE, byE] = polToXY(rB, b, cx, cy, sc);
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(axE,ayE); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(bxE,byE); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // full curve
+    drawPolarCurve(ctx, curve, cx, cy, sc, '#a855f7', 1200);
+
+    // angle arc indicator
+    ctx.save();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, -alpha, -b, b < alpha);
+    ctx.stroke();
+    ctx.restore();
+
+    // compute area
+    const area = computeArea(curve, Math.min(alpha,b), Math.max(alpha,b));
+    document.getElementById('area-stat-v').textContent = area.toFixed(5);
+    document.getElementById('area-stat-a').textContent = fmtRad(alpha);
+    document.getElementById('area-stat-b').textContent = fmtRad(b);
+  }
+
+  function syncSliders() {
+    alpha = +document.getElementById('area-alpha').value * Math.PI / 180;
+    beta = +document.getElementById('area-beta').value * Math.PI / 180;
+    document.getElementById('area-a-val').textContent = (alpha*180/Math.PI).toFixed(0) + '°';
+    document.getElementById('area-b-val').textContent = (beta*180/Math.PI).toFixed(0) + '°';
+  }
+
+  document.getElementById('area-curve').addEventListener('change', e => {
+    curveName = e.target.value;
+    draw();
+  });
+  document.getElementById('area-alpha').addEventListener('input', e => {
+    syncSliders(); draw();
+  });
+  document.getElementById('area-beta').addEventListener('input', e => {
+    syncSliders(); draw();
+  });
+
+  const sweepBtn = document.getElementById('area-sweep-btn');
+  sweepBtn.addEventListener('click', () => {
+    if (sweepAnimating) {
+      sweepAnimating = false;
+      cancelAnimationFrame(sweepRaf);
+      sweepBtn.textContent = '▶ Sweep';
+      return;
+    }
+    sweepAnimating = true;
+    sweepBtn.textContent = '⏹ Stop';
+    let t = alpha;
+    const end = beta;
+    const dur = 2500;
+    const startTime = performance.now();
+    function step(now) {
+      if (!sweepAnimating) return;
+      const prog = Math.min((now - startTime)/dur, 1);
+      const curB = alpha + (end - alpha)*prog;
+      draw(curB);
+      if (prog < 1) {
+        sweepRaf = requestAnimationFrame(step);
+      } else {
+        sweepAnimating = false;
+        sweepBtn.textContent = '▶ Sweep';
+      }
+    }
+    sweepRaf = requestAnimationFrame(step);
+  });
+
+  syncSliders();
+  draw();
+})();
+
+/* ══════════════════════════════════════════════
+   §3 — ARC LENGTH CANVAS
+══════════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('arcCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W*0.5, cy = H*0.52;
+
+  let curveName = 'cardioid';
+  let alpha = 0, beta = 2*Math.PI;
+  let arcAnim = false, arcRaf = null;
+
+  function getCurve() { return CURVES[curveName]; }
+  function getSc() { return getCurve().scale; }
+
+  function draw(sweepB) {
+    const curve = getCurve();
+    const sc = getSc();
+    const b = sweepB !== undefined ? sweepB : beta;
+    ctx.clearRect(0,0,W,H);
+    drawGrid(ctx, cx, cy, sc, 3.5, W, H);
+
+    // full curve (dim)
+    drawPolarCurve(ctx, curve, cx, cy, sc, 'rgba(168,85,247,0.25)', 1200);
+
+    // highlighted arc segment
+    const rf = curve.r;
+    const steps = 600;
+    const span = b - alpha;
+    if (Math.abs(span) > 0.001) {
+      ctx.save();
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      let first = true;
+      for (let i = 0; i <= steps; i++) {
+        const t = alpha + (i/steps)*span;
+        const r = Math.max(0, rf(t));
+        const [x,y] = polToXY(r, t, cx, cy, sc);
+        first ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+        first = false;
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.restore();
+
+      // endpoint dots
+      const rA = Math.max(0, rf(alpha));
+      const rB = Math.max(0, rf(b));
+      const [ax,ay] = polToXY(rA, alpha, cx, cy, sc);
+      const [bx,by] = polToXY(rB, b, cx, cy, sc);
+      for (const [px,py,col] of [[ax,ay,'#fbbf24'],[bx,by,'#22c55e']]) {
+        ctx.save();
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(px,py,6,0,Math.PI*2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(px,py,2.5,0,Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // ds triangle indicator (at midpoint)
+    if (Math.abs(span) > 0.05) {
+      const tMid = (alpha + b)/2;
+      const dTiny = 0.15;
+      const r1 = Math.max(0, rf(tMid));
+      const r2 = Math.max(0, rf(tMid + dTiny));
+      const [x1,y1] = polToXY(r1, tMid, cx, cy, sc);
+      const [x2,y2] = polToXY(r2, tMid, cx, cy, sc);
+      const [xR,yR] = polToXY(r2, tMid, cx, cy, sc); // same angle as x2,y2
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251,191,36,0.6)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3,3]);
+      // tangential leg
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // arc length
+    const L = computeArcLen(curve, Math.min(alpha,b), Math.max(alpha,b));
+    document.getElementById('arc-stat-v').textContent = L.toFixed(5);
+    document.getElementById('arc-stat-a').textContent = fmtRad(alpha);
+    document.getElementById('arc-stat-b').textContent = fmtRad(b);
+  }
+
+  function syncSliders() {
+    alpha = +document.getElementById('arc-alpha').value * Math.PI/180;
+    beta  = +document.getElementById('arc-beta').value  * Math.PI/180;
+    document.getElementById('arc-a-val').textContent = (alpha*180/Math.PI).toFixed(0)+'°';
+    document.getElementById('arc-b-val').textContent = (beta*180/Math.PI).toFixed(0)+'°';
+  }
+
+  document.getElementById('arc-curve').addEventListener('change', e => {
+    curveName = e.target.value;
+    draw();
+  });
+  document.getElementById('arc-alpha').addEventListener('input', e => { syncSliders(); draw(); });
+  document.getElementById('arc-beta').addEventListener('input', e => { syncSliders(); draw(); });
+
+  const animBtn = document.getElementById('arc-animate-btn');
+  animBtn.addEventListener('click', () => {
+    if (arcAnim) {
+      arcAnim = false;
+      cancelAnimationFrame(arcRaf);
+      animBtn.textContent = '▶ Trace Arc';
+      return;
+    }
+    arcAnim = true;
+    animBtn.textContent = '⏹ Stop';
+    const end = beta;
+    const startTime = performance.now();
+    const dur = 2800;
+    function step(now) {
+      if (!arcAnim) return;
+      const prog = Math.min((now - startTime)/dur, 1);
+      draw(alpha + (end - alpha)*prog);
+      if (prog < 1) arcRaf = requestAnimationFrame(step);
+      else { arcAnim = false; animBtn.textContent = '▶ Trace Arc'; }
+    }
+    arcRaf = requestAnimationFrame(step);
+  });
+
+  syncSliders();
+  draw();
+})();
+</script>
+</body>
+</html>
