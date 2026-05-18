@@ -148,9 +148,11 @@
     .gb-add-btn{width:100%;background:none;border:1px dashed var(--border);color:var(--muted);padding:.45rem;border-radius:7px;font-size:.8rem;cursor:pointer;transition:all .15s;margin:.25rem 0}
     .gb-add-btn:hover{border-color:var(--purple);color:var(--purple)}
 
-    /* Expression display */
-    .gb-expr-display{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.65rem 1rem;font-family:monospace;font-size:1rem;color:var(--cyan);min-height:44px;word-break:break-all;margin-bottom:.75rem}
-    .gb-expr-display.invalid{color:var(--red);border-color:rgba(248,113,113,.4)}
+    /* Expression textarea */
+    #gb-expr-input{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.65rem 1rem;font-family:'Courier New',monospace;font-size:1rem;color:var(--cyan);width:100%;resize:none;outline:none;line-height:1.6;caret-color:var(--purple);min-height:52px;transition:border-color .2s,color .2s;display:block;margin-bottom:.6rem}
+    #gb-expr-input:focus{border-color:var(--purple-d)}
+    #gb-expr-input.invalid{color:var(--red);border-color:rgba(248,113,113,.5)}
+    #gb-expr-input::placeholder{color:var(--muted)}
 
     /* Presets */
     .gb-presets{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.75rem}
@@ -684,8 +686,8 @@
       <div class="gb-panel">
         <div class="gb-panel-hd"><span>Active Curve Expression</span></div>
         <div style="padding:.65rem .85rem">
-          <div class="gb-expr-display" id="gb-expr-display">r = _</div>
-          <p style="font-size:.72rem;color:var(--muted)">Click a curve above to edit it. Build its expression with the keyboard below.</p>
+          <textarea id="gb-expr-input" rows="2" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="r = click a curve to edit…"></textarea>
+          <p style="font-size:.72rem;color:var(--muted)">Click anywhere in the expression to position cursor, or use the keyboard below. <strong style="color:var(--cyan)">θ</strong> = angle, <strong style="color:var(--cyan)">π</strong> = pi. Implicit × auto-inserted (e.g. <code style="font-size:.7rem">2cos(θ)</code>).</p>
         </div>
       </div>
     </div>
@@ -699,16 +701,16 @@
       <!-- Presets -->
       <div style="font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem">Quick Presets</div>
       <div class="gb-presets">
-        <button class="gb-preset" data-preset="1+cos(t)">1+cos(θ) cardioid</button>
-        <button class="gb-preset" data-preset="cos(2*t)">cos(2θ) rose</button>
-        <button class="gb-preset" data-preset="sin(3*t)">sin(3θ) rose</button>
+        <button class="gb-preset" data-preset="1+cos(θ)">1+cos(θ) cardioid</button>
+        <button class="gb-preset" data-preset="cos(2·θ)">cos(2θ) rose</button>
+        <button class="gb-preset" data-preset="sin(3·θ)">sin(3θ) rose</button>
         <button class="gb-preset" data-preset="1.5">circle r=1.5</button>
-        <button class="gb-preset" data-preset="0.5+cos(t)">limaçon</button>
-        <button class="gb-preset" data-preset="t/(2*pi)">spiral</button>
-        <button class="gb-preset" data-preset="sqrt(abs(cos(2*t)))">lemniscate</button>
-        <button class="gb-preset" data-preset="1+2*cos(t)">inner loop</button>
-        <button class="gb-preset" data-preset="2*sin(t)">circle shifted</button>
-        <button class="gb-preset" data-preset="cos(t)*sin(t)">peanut</button>
+        <button class="gb-preset" data-preset="0.5+cos(θ)">limaçon</button>
+        <button class="gb-preset" data-preset="θ/(2·π)">spiral</button>
+        <button class="gb-preset" data-preset="sqrt(abs(cos(2·θ)))">lemniscate</button>
+        <button class="gb-preset" data-preset="1+2·cos(θ)">inner loop</button>
+        <button class="gb-preset" data-preset="2·sin(θ)">circle shifted</button>
+        <button class="gb-preset" data-preset="cos(θ)·sin(θ)">peanut</button>
       </div>
 
       <!-- Keyboard rows -->
@@ -1478,12 +1480,11 @@ function fmtRad(v) {
   const PALETTE = ['#a855f7','#22d3ee','#fbbf24','#22c55e','#f87171','#3b82f6','#fb923c','#e879f9'];
 
   let curves = [
-    { id: 1, expr: '1+cos(t)', color: PALETTE[0], visible: true },
-    { id: 2, expr: 'cos(2*t)', color: PALETTE[1], visible: true },
+    { id: 1, expr: '1+cos(θ)', color: PALETTE[0], visible: true },
+    { id: 2, expr: 'cos(2·θ)', color: PALETTE[1], visible: true },
   ];
   let nextId = 3;
   let activeId = 1;
-  let currentExpr = '1+cos(t)';
   let areaOuterId = null, areaInnerId = null;
   let areaAlpha = 0, areaBeta = 2*Math.PI;
 
@@ -1493,10 +1494,19 @@ function fmtRad(v) {
   const cx = W/2, cy = H/2;
   const sc = 88;
 
-  /* ── eval ── */
+  /* ── normalize display expression to JS ── */
+  function normalize(expr) {
+    return expr
+      .replace(/θ/g, 't')
+      .replace(/π/g, 'Math.PI')
+      .replace(/·/g, '*')
+      .replace(/\^/g, '**');
+  }
+
+  /* ── evaluate r(θ) ── */
   function evalR(expr, t) {
     try {
-      const safe = expr.replace(/\^/g, '**');
+      const safe = normalize(expr);
       const fn = new Function('t', `
         const sin=Math.sin,cos=Math.cos,tan=Math.tan,
               csc=x=>1/Math.sin(x),sec=x=>1/Math.cos(x),cot=x=>Math.cos(x)/Math.sin(x),
@@ -1511,9 +1521,89 @@ function fmtRad(v) {
   }
 
   function isValid(expr) {
-    if (!expr) return false;
-    const v1 = evalR(expr, 0), v2 = evalR(expr, Math.PI/3);
-    return !isNaN(v1) && !isNaN(v2);
+    if (!expr || !expr.trim()) return false;
+    const v1 = evalR(expr, 0), v2 = evalR(expr, Math.PI/3), v3 = evalR(expr, 1.1);
+    return !isNaN(v1) || !isNaN(v2) || !isNaN(v3);
+  }
+
+  /* ── implicit multiplication ──
+     Returns '*' (display as '·') when inserting `token` after `before` requires it.
+     Rules: digit/)/e/π/θ followed by a letter-starting token or '(' needs a '·'.        */
+  function implicitMul(before, token) {
+    if (!before) return '';
+    const last = before.slice(-1);
+    const tokenStartsWithLetterOrParen = /^[a-zA-Zθπ(]/.test(token);
+    // chars that, when followed by a function/paren, imply multiplication
+    if (/[0-9)eπθ]/.test(last) && tokenStartsWithLetterOrParen) return '·';
+    // end of a closing paren followed by a digit also needs mul
+    if (last === ')' && /^[0-9]/.test(token)) return '·';
+    return '';
+  }
+
+  /* ── get the textarea ── */
+  function ta() { return document.getElementById('gb-expr-input'); }
+
+  /* ── insert text at cursor position in the textarea ── */
+  function insertAtCursor(token) {
+    const el = ta();
+    const s = el.selectionStart, e_ = el.selectionEnd;
+    const before = el.value.slice(0, s);
+    const after  = el.value.slice(e_);
+    const mul = implicitMul(before, token);
+    const inserted = mul + token;
+    el.value = before + inserted + after;
+    const pos = s + inserted.length;
+    el.setSelectionRange(pos, pos);
+    el.focus();
+    syncFromTA();
+  }
+
+  /* ── smart backspace: deletes whole function token if cursor is right after one ── */
+  function smartDelete() {
+    const el = ta();
+    const s = el.selectionStart, e_ = el.selectionEnd;
+    if (s !== e_) {
+      // delete selection
+      el.value = el.value.slice(0, s) + el.value.slice(e_);
+      el.setSelectionRange(s, s);
+    } else {
+      const before = el.value.slice(0, s);
+      const m = before.match(/(sin\(|cos\(|tan\(|csc\(|sec\(|cot\(|asin\(|acos\(|atan\(|sqrt\(|abs\(|ln\()$/);
+      const del = m ? m[0].length : 1;
+      el.value = el.value.slice(0, s - del) + el.value.slice(s);
+      el.setSelectionRange(s - del, s - del);
+    }
+    el.focus();
+    syncFromTA();
+  }
+
+  /* ── sync state from textarea value ── */
+  function syncFromTA() {
+    const el = ta();
+    const expr = el.value;
+    const valid = isValid(expr) || expr.trim() === '';
+    el.classList.toggle('invalid', expr.trim() !== '' && !valid);
+    document.getElementById('gb-apply-btn').style.opacity = (expr.trim() && valid) ? '1' : '0.45';
+    // live preview
+    const curve = curves.find(c => c.id === activeId);
+    if (curve && valid && expr.trim()) {
+      curve.expr = expr;
+      renderList();
+      drawAll();
+    }
+  }
+
+  /* ── apply confirmed expression ── */
+  function applyExpr() {
+    const expr = ta().value;
+    const curve = curves.find(c => c.id === activeId);
+    if (curve && isValid(expr)) {
+      curve.expr = expr;
+      renderList(); drawAll();
+      const btn = document.getElementById('gb-apply-btn');
+      btn.textContent = '✓ Applied!';
+      setTimeout(() => { btn.textContent = '✓ Apply to Active Curve'; }, 1200);
+    }
   }
 
   /* ── drawing ── */
@@ -1521,31 +1611,34 @@ function fmtRad(v) {
     ctx.clearRect(0, 0, W, H);
     drawGrid(ctx, cx, cy, sc, 3.5, W, H);
 
-    // shaded area between
+    // shaded area between curves
     const outer = areaOuterId ? curves.find(c => c.id === areaOuterId) : null;
     const inner = areaInnerId ? curves.find(c => c.id === areaInnerId) : null;
-    if (outer && inner && outer.visible && inner.visible) {
+    if (outer && outer.visible) {
       const steps = 900;
-      ctx.save();
-      ctx.fillStyle = 'rgba(251,191,36,0.18)';
-      ctx.beginPath();
-      // outer boundary forward
-      for (let i = 0; i <= steps; i++) {
-        const t = areaAlpha + (i/steps)*(areaBeta - areaAlpha);
-        const r = Math.max(0, evalR(outer.expr, t));
-        const [x,y] = polToXY(r, t, cx, cy, sc);
-        i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      const span = areaBeta - areaAlpha;
+      if (Math.abs(span) > 0.001) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(251,191,36,0.18)';
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = areaAlpha + (i/steps)*span;
+          const r = Math.max(0, evalR(outer.expr, t));
+          const [x,y] = polToXY(r, t, cx, cy, sc);
+          i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+        }
+        if (inner && inner.visible) {
+          for (let i = steps; i >= 0; i--) {
+            const t = areaAlpha + (i/steps)*span;
+            const r = Math.max(0, evalR(inner.expr, t));
+            const [x,y] = polToXY(r, t, cx, cy, sc);
+            ctx.lineTo(x,y);
+          }
+        } else {
+          ctx.lineTo(cx, cy);
+        }
+        ctx.closePath(); ctx.fill(); ctx.restore();
       }
-      // inner boundary reverse
-      for (let i = steps; i >= 0; i--) {
-        const t = areaAlpha + (i/steps)*(areaBeta - areaAlpha);
-        const r = Math.max(0, evalR(inner.expr, t));
-        const [x,y] = polToXY(r, t, cx, cy, sc);
-        ctx.lineTo(x,y);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
     }
 
     // draw all curves
@@ -1566,11 +1659,8 @@ function fmtRad(v) {
         first ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
         first = false;
       }
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.restore();
+      ctx.stroke(); ctx.shadowBlur = 0; ctx.restore();
     }
-
     updateAreaStat();
   }
 
@@ -1589,45 +1679,9 @@ function fmtRad(v) {
     el.textContent = area.toFixed(5);
   }
 
-  /* ── expression builder ── */
-  function insertText(text) {
-    currentExpr += text;
-    syncDisplay();
-  }
-
-  function deleteLast() {
-    const m = currentExpr.match(/(sin\(|cos\(|tan\(|csc\(|sec\(|cot\(|asin\(|acos\(|atan\(|sqrt\(|abs\(|ln\()$/);
-    currentExpr = m ? currentExpr.slice(0, -m[0].length) : currentExpr.slice(0, -1);
-    syncDisplay();
-  }
-
-  function syncDisplay() {
-    const el = document.getElementById('gb-expr-display');
-    const pretty = currentExpr
-      .replace(/\*/g,'·').replace(/\bpi\b/g,'π').replace(/\bt\b/g,'θ');
-    el.textContent = 'r = ' + (pretty || '▮');
-    el.classList.toggle('invalid', currentExpr.length > 0 && !isValid(currentExpr));
-    document.getElementById('gb-apply-btn').style.opacity = isValid(currentExpr) ? '1' : '0.45';
-    // live preview on active curve
-    const curve = curves.find(c => c.id === activeId);
-    if (curve && isValid(currentExpr)) { curve.expr = currentExpr; drawAll(); }
-  }
-
-  function applyExpr() {
-    const curve = curves.find(c => c.id === activeId);
-    if (curve && isValid(currentExpr)) {
-      curve.expr = currentExpr;
-      renderList();
-      drawAll();
-      const btn = document.getElementById('gb-apply-btn');
-      btn.textContent = '✓ Applied!';
-      setTimeout(() => { btn.textContent = '✓ Apply to Active Curve'; }, 1200);
-    }
-  }
-
   /* ── curve list ── */
-  function formatExpr(expr) {
-    return 'r = ' + expr.replace(/\*/g,'·').replace(/\bpi\b/g,'π').replace(/\bt\b/g,'θ');
+  function fmtExpr(expr) {
+    return 'r = ' + expr;
   }
 
   function renderList() {
@@ -1638,80 +1692,91 @@ function fmtRad(v) {
       div.className = 'gb-curve-item' + (curve.id === activeId ? ' active' : '');
       div.innerHTML = `
         <div class="gb-swatch" style="background:${curve.color}"></div>
-        <div class="gb-curve-expr" title="${formatExpr(curve.expr)}">${formatExpr(curve.expr)}</div>
+        <div class="gb-curve-expr" title="${fmtExpr(curve.expr)}">${fmtExpr(curve.expr)}</div>
         <div class="gb-curve-actions">
-          <button class="gb-icon-btn" title="Toggle" onclick="gbVis(${curve.id})">${curve.visible ? '●' : '○'}</button>
-          <button class="gb-icon-btn" title="Up"    onclick="gbMov(${curve.id},-1)" ${idx===0?'disabled':''}>↑</button>
-          <button class="gb-icon-btn" title="Down"  onclick="gbMov(${curve.id},1)"  ${idx===curves.length-1?'disabled':''}>↓</button>
+          <button class="gb-icon-btn" title="Toggle"  onclick="gbVis(${curve.id})">${curve.visible ? '●' : '○'}</button>
+          <button class="gb-icon-btn" title="Move up"   onclick="gbMov(${curve.id},-1)" ${idx===0?'disabled':''}>↑</button>
+          <button class="gb-icon-btn" title="Move down" onclick="gbMov(${curve.id},1)"  ${idx===curves.length-1?'disabled':''}>↓</button>
           <button class="gb-icon-btn del" title="Delete" onclick="gbDel(${curve.id})">✕</button>
         </div>`;
       div.querySelector('.gb-curve-expr').addEventListener('click', () => setActive(curve.id));
-      div.querySelector('.gb-swatch').addEventListener('click', () => setActive(curve.id));
+      div.querySelector('.gb-swatch').addEventListener('click',     () => setActive(curve.id));
       container.appendChild(div);
     });
     refreshSelects();
   }
 
   function refreshSelects() {
-    const os = document.getElementById('gb-outer-sel');
+    const os  = document.getElementById('gb-outer-sel');
     const is_ = document.getElementById('gb-inner-sel');
-    const makeOpts = (selId, includeNone) =>
-      (includeNone ? '<option value="">None (pole)</option>' : '') +
-      curves.map((c,i) => `<option value="${c.id}" ${c.id===selId?'selected':''}>${i+1}. ${formatExpr(c.expr)}</option>`).join('');
-    os.innerHTML = '<option value="">— select —</option>' + makeOpts(areaOuterId, false);
-    is_.innerHTML = makeOpts(areaInnerId, true);
+    const opts = (selId, leadNone) =>
+      (leadNone ? '<option value="">None (pole)</option>' : '<option value="">— select —</option>') +
+      curves.map((c,i)=>`<option value="${c.id}" ${c.id===selId?'selected':''}>${i+1}. ${fmtExpr(c.expr)}</option>`).join('');
+    os.innerHTML  = opts(areaOuterId, false);
+    is_.innerHTML = opts(areaInnerId, true);
   }
 
   function setActive(id) {
     activeId = id;
     const c = curves.find(c => c.id === id);
-    if (c) { currentExpr = c.expr; syncDisplay(); }
+    if (c) {
+      ta().value = c.expr;
+      syncFromTA();
+    }
     renderList();
   }
 
-  /* ── global handlers ── */
-  window.gbVis = id => { const c=curves.find(c=>c.id===id); if(c){c.visible=!c.visible;renderList();drawAll();} };
+  /* ── global onclick handlers (used by inline onclick) ── */
+  window.gbVis = id => {
+    const c = curves.find(c => c.id === id);
+    if (c) { c.visible = !c.visible; renderList(); drawAll(); }
+  };
   window.gbMov = (id, d) => {
-    const i = curves.findIndex(c=>c.id===id);
-    const j = i+d;
-    if(j<0||j>=curves.length) return;
-    [curves[i],curves[j]]=[curves[j],curves[i]];
+    const i = curves.findIndex(c => c.id === id), j = i + d;
+    if (j < 0 || j >= curves.length) return;
+    [curves[i], curves[j]] = [curves[j], curves[i]];
     renderList(); drawAll();
   };
   window.gbDel = id => {
-    curves = curves.filter(c=>c.id!==id);
-    if(curves.length===0){ curves.push({id:nextId++,expr:'1',color:PALETTE[0],visible:true}); }
-    if(activeId===id) setActive(curves[0].id);
-    renderList(); drawAll();
+    curves = curves.filter(c => c.id !== id);
+    if (!curves.length) curves.push({ id: nextId++, expr: '1', color: PALETTE[0], visible: true });
+    if (activeId === id) setActive(curves[0].id);
+    else renderList();
+    drawAll();
   };
 
   /* ── event wiring ── */
   document.getElementById('gb-add-curve').addEventListener('click', () => {
-    const color = PALETTE[curves.length % PALETTE.length];
-    const nc = { id: nextId++, expr: '1', color, visible: true };
+    const nc = { id: nextId++, expr: '1', color: PALETTE[curves.length % PALETTE.length], visible: true };
     curves.push(nc);
     setActive(nc.id);
     renderList(); drawAll();
   });
 
   document.getElementById('gb-apply-btn').addEventListener('click', applyExpr);
-  document.getElementById('gb-del-btn').addEventListener('click', deleteLast);
-  document.getElementById('gb-clr-btn').addEventListener('click', () => { currentExpr=''; syncDisplay(); });
-
-  // keyboard keys
-  document.querySelectorAll('.gb-key[data-insert]').forEach(btn => {
-    btn.addEventListener('click', () => insertText(btn.dataset.insert));
+  document.getElementById('gb-del-btn').addEventListener('click', smartDelete);
+  document.getElementById('gb-clr-btn').addEventListener('click', () => {
+    ta().value = ''; ta().focus(); syncFromTA();
   });
 
-  // presets
+  // keyboard button clicks — insert at cursor with implicit mul
+  document.querySelectorAll('.gb-key[data-insert]').forEach(btn => {
+    btn.addEventListener('click', () => insertAtCursor(btn.dataset.insert));
+  });
+
+  // preset clicks — replace entire expression
   document.querySelectorAll('.gb-preset').forEach(btn => {
     btn.addEventListener('click', () => {
-      currentExpr = btn.dataset.preset;
-      syncDisplay();
+      ta().value = btn.dataset.preset;
+      ta().focus();
+      syncFromTA();
     });
   });
 
-  // area controls
+  // user typing directly in the textarea
+  ta().addEventListener('input', syncFromTA);
+
+  // area between controls
   document.getElementById('gb-outer-sel').addEventListener('change', e => {
     areaOuterId = e.target.value ? +e.target.value : null; drawAll();
   });
@@ -1729,9 +1794,15 @@ function fmtRad(v) {
     drawAll();
   });
 
-  // init
+  // update keyboard buttons to insert pretty symbols
+  // θ button already has data-insert="t" — change to θ
+  document.querySelectorAll('.gb-key[data-insert="t"]').forEach(b => b.dataset.insert = 'θ');
+  document.querySelectorAll('.gb-key[data-insert="pi"]').forEach(b => b.dataset.insert = 'π');
+  document.querySelectorAll('.gb-key[data-insert="*"]').forEach(b => b.dataset.insert = '·');
+
+  /* ── init ── */
+  setActive(activeId);
   renderList();
-  syncDisplay();
   drawAll();
 })();
 </script>
