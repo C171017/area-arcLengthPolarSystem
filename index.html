@@ -1492,16 +1492,26 @@ function fmtRad(v) {
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
   const cx = W/2, cy = H/2;
-  const sc = 88;
 
-  /* ── normalize display expression to JS ── */
+  /* ── normalize display expression → evaluable JS ── */
   function normalize(expr) {
-    return expr
-      .replace(/^r\s*=\s*/i, '')   // strip accidental "r = " prefix
-      .replace(/θ/g, 't')
-      .replace(/π/g, 'Math.PI')
-      .replace(/·/g, '*')
-      .replace(/\^/g, '**');
+    let e = expr
+      .replace(/^r\s*=\s*/i, '')              // strip accidental r= prefix
+      .replace(/\btheta\b/gi, 'θ')            // typed "theta" → θ
+      .replace(/(?<![a-zA-Z])pi(?![a-zA-Z])/g, 'π') // typed "pi" → π
+      .replace(/·/g, '*')                      // explicit · → *
+      .replace(/\^/g, '**');                   // ^ → **
+
+    // Implicit multiplication — insert * at token boundaries.
+    // Longer names first (asin before sin) to avoid partial matches.
+    const F = '(?:asin|acos|atan|sin|cos|tan|csc|sec|cot|sqrt|abs|ln)(?=\\()';
+    const impRe = new RegExp(`([0-9θπe)])\\s*(${F}|[θπ(])`, 'g');
+    e = e.replace(impRe, '$1*$2');             // 2sin( → 2*sin(, 2( → 2*(
+    e = e.replace(/([0-9])\s*([θπ])/g, '$1*$2');  // 2θ → 2*θ
+    e = e.replace(/\)\s*([0-9])/g, ')*$1');        // )3 → )*3
+
+    // Symbol substitution last
+    return e.replace(/θ/g, 't').replace(/π/g, 'Math.PI');
   }
 
   /* ── evaluate r(θ) ── */
@@ -1527,33 +1537,18 @@ function fmtRad(v) {
     return !isNaN(v1) || !isNaN(v2) || !isNaN(v3);
   }
 
-  /* ── implicit multiplication ──
-     Returns '*' (display as '·') when inserting `token` after `before` requires it.
-     Rules: digit/)/e/π/θ followed by a letter-starting token or '(' needs a '·'.        */
-  function implicitMul(before, token) {
-    if (!before) return '';
-    const last = before.slice(-1);
-    const tokenStartsWithLetterOrParen = /^[a-zA-Zθπ(]/.test(token);
-    // chars that, when followed by a function/paren, imply multiplication
-    if (/[0-9)eπθ]/.test(last) && tokenStartsWithLetterOrParen) return '·';
-    // end of a closing paren followed by a digit also needs mul
-    if (last === ')' && /^[0-9]/.test(token)) return '·';
-    return '';
-  }
-
   /* ── get the textarea ── */
   function ta() { return document.getElementById('gb-expr-input'); }
 
-  /* ── insert text at cursor position in the textarea ── */
+  /* ── insert token at cursor — no explicit mul symbol inserted;
+     implicit multiplication is resolved in normalize() at eval time ── */
   function insertAtCursor(token) {
     const el = ta();
     const s = el.selectionStart, e_ = el.selectionEnd;
     const before = el.value.slice(0, s);
     const after  = el.value.slice(e_);
-    const mul = implicitMul(before, token);
-    const inserted = mul + token;
-    el.value = before + inserted + after;
-    const pos = s + inserted.length;
+    el.value = before + token + after;
+    const pos = s + token.length;
     el.setSelectionRange(pos, pos);
     el.focus();
     syncFromTA();
@@ -1607,10 +1602,26 @@ function fmtRad(v) {
     }
   }
 
+  /* ── auto-scale: fit all visible curves in the canvas ── */
+  function computeScale() {
+    let maxR = 1.2;
+    for (const curve of curves) {
+      if (!curve.visible) continue;
+      for (let i = 0; i <= 360; i++) {
+        const t = (i/360)*2*Math.PI;
+        const r = evalR(curve.expr, t);
+        if (isFinite(r) && r > 0 && r < 1e5) maxR = Math.max(maxR, r);
+      }
+    }
+    return Math.min(W, H) * 0.43 / maxR;
+  }
+
   /* ── drawing ── */
   function drawAll() {
+    const sc = computeScale();
+    const gridMaxR = Math.ceil(Math.min(W,H)/2/sc) + 1;
     ctx.clearRect(0, 0, W, H);
-    drawGrid(ctx, cx, cy, sc, 3.5, W, H);
+    drawGrid(ctx, cx, cy, sc, gridMaxR, W, H);
 
     // shaded area between curves
     const outer = areaOuterId ? curves.find(c => c.id === areaOuterId) : null;
@@ -1785,8 +1796,22 @@ function fmtRad(v) {
     });
   });
 
-  // user typing directly in the textarea
-  ta().addEventListener('input', syncFromTA);
+  // user typing directly — auto-convert "theta"→θ and "pi"→π, then sync
+  ta().addEventListener('input', function() {
+    const el = this;
+    const pos = el.selectionStart;
+    const old = el.value;
+    // Replace "theta" and standalone "pi" with symbols
+    let val = old
+      .replace(/theta/gi, 'θ')
+      .replace(/(?<![a-zA-Z])pi(?![a-zA-Z])/g, 'π');
+    if (val !== old) {
+      const diff = val.length - old.length; // negative (shorter after replacement)
+      el.value = val;
+      el.setSelectionRange(Math.max(0, pos + diff), Math.max(0, pos + diff));
+    }
+    syncFromTA();
+  });
 
   // area between controls
   document.getElementById('gb-outer-sel').addEventListener('change', e => {
