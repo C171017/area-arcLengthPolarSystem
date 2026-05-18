@@ -125,6 +125,65 @@
     .tooltip-wrap{position:relative;display:inline-block}
     .tooltip-wrap:hover .tip{display:block}
     .tip{display:none;position:absolute;bottom:120%;left:50%;transform:translateX(-50%);background:#000;color:#fff;font-size:.75rem;padding:.3rem .7rem;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:10}
+
+    /* ══ GRAPH BUILDER ══ */
+    .gb-layout{display:grid;grid-template-columns:1fr 340px;gap:1.25rem;margin-bottom:1.25rem}
+    @media(max-width:800px){.gb-layout{grid-template-columns:1fr}}
+    .gb-canvas-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+    .gb-canvas-wrap canvas{display:block;width:100%}
+    .gb-sidebar{display:flex;flex-direction:column;gap:.75rem}
+    .gb-panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+    .gb-panel-hd{padding:.6rem 1rem;border-bottom:1px solid var(--border);font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;justify-content:space-between}
+    .gb-curve-list{padding:.5rem}
+    .gb-curve-item{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-radius:7px;cursor:pointer;transition:background .15s;border:1px solid transparent}
+    .gb-curve-item:hover{background:var(--surface2)}
+    .gb-curve-item.active{background:var(--surface2);border-color:var(--purple-d)}
+    .gb-swatch{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+    .gb-curve-expr{flex:1;font-family:monospace;font-size:.78rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .gb-curve-actions{display:flex;gap:2px;flex-shrink:0}
+    .gb-icon-btn{background:none;border:1px solid var(--border);color:var(--muted);width:22px;height:22px;border-radius:4px;font-size:.72rem;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:all .15s}
+    .gb-icon-btn:hover:not(:disabled){background:var(--surface2);color:var(--text)}
+    .gb-icon-btn:disabled{opacity:.3;cursor:not-allowed}
+    .gb-icon-btn.del:hover{background:rgba(248,113,113,.15);color:var(--red);border-color:var(--red)}
+    .gb-add-btn{width:100%;background:none;border:1px dashed var(--border);color:var(--muted);padding:.45rem;border-radius:7px;font-size:.8rem;cursor:pointer;transition:all .15s;margin:.25rem 0}
+    .gb-add-btn:hover{border-color:var(--purple);color:var(--purple)}
+
+    /* Expression display */
+    .gb-expr-display{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.65rem 1rem;font-family:monospace;font-size:1rem;color:var(--cyan);min-height:44px;word-break:break-all;margin-bottom:.75rem}
+    .gb-expr-display.invalid{color:var(--red);border-color:rgba(248,113,113,.4)}
+
+    /* Presets */
+    .gb-presets{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.75rem}
+    .gb-preset{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:.25rem .65rem;border-radius:5px;font-size:.72rem;font-family:monospace;cursor:pointer;transition:all .15s}
+    .gb-preset:hover{border-color:var(--cyan);color:var(--cyan)}
+
+    /* Keyboard */
+    .gb-keyboard{display:grid;gap:.35rem}
+    .gb-row{display:grid;gap:.35rem}
+    .gb-row.trig-row{grid-template-columns:repeat(6,1fr)}
+    .gb-row.func-row{grid-template-columns:repeat(6,1fr)}
+    .gb-row.num-row{grid-template-columns:repeat(6,1fr)}
+    .gb-key{border:none;border-radius:7px;padding:.55rem .3rem;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit;color:#fff}
+    .gb-key:hover{filter:brightness(1.2);transform:translateY(-1px)}
+    .gb-key:active{transform:translateY(0)}
+    .gb-key.trig{background:#4c1d95;color:#d8b4fe}
+    .gb-key.inv{background:#1e3a5f;color:#93c5fd}
+    .gb-key.num{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+    .gb-key.op{background:#1c2a1c;color:#86efac}
+    .gb-key.const{background:#292524;color:#fcd34d}
+    .gb-key.action-del{background:rgba(248,113,113,.15);color:var(--red);border:1px solid rgba(248,113,113,.3)}
+    .gb-key.action-clr{background:rgba(248,113,113,.08);color:#fca5a5;border:1px solid rgba(248,113,113,.2)}
+    .gb-key.action-apply{background:var(--grad);color:#fff;font-size:.85rem}
+
+    /* Area between panel */
+    .gb-area-panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.25rem;margin-top:.5rem}
+    .gb-area-title{font-size:.88rem;font-weight:700;color:var(--amber);margin-bottom:.85rem}
+    .gb-area-row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:.65rem}
+    .gb-sel-wrap{display:flex;flex-direction:column;gap:.2rem;flex:1;min-width:160px}
+    .gb-sel-lbl{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+    .gb-area-result{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.6rem 1rem;display:flex;justify-content:space-between;align-items:center;margin-top:.5rem}
+    .gb-area-result .slbl{font-size:.75rem;color:var(--muted)}
+    .gb-area-result .sval{font-size:1.1rem;font-weight:700;color:var(--amber);font-family:monospace}
   </style>
 </head>
 <body>
@@ -136,6 +195,7 @@
     <li><a href="#area">Area</a></li>
     <li><a href="#arclength">Arc Length</a></li>
     <li><a href="#examples">Examples</a></li>
+    <li><a href="#graphbuilder">Graph Builder</a></li>
     <li><a href="#links">Resources</a></li>
   </ul>
 </nav>
@@ -592,10 +652,162 @@
 
 <div class="divider"></div>
 
-<!-- ═══════════════════ §5 LINKS ═══════════════════ -->
-<section class="sec" id="links">
+<!-- ═══════════════════ §5 GRAPH BUILDER ═══════════════════ -->
+<section class="sec" id="graphbuilder">
   <div class="sec-hd">
     <div class="sec-num">5</div>
+    <div class="sec-title">Polar Graph Builder</div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-title">Build &amp; Compare Polar Curves</div>
+    <p style="font-size:.9rem;color:var(--muted)">Use the clickable keyboard to define curves — no typing needed. Add multiple curves to the same graph, reorder them, then compute the area between any two.</p>
+  </div>
+
+  <!-- Canvas + Sidebar -->
+  <div class="gb-layout">
+    <div class="gb-canvas-wrap">
+      <canvas id="gbCanvas" width="760" height="480"></canvas>
+    </div>
+
+    <div class="gb-sidebar">
+      <!-- Curve list -->
+      <div class="gb-panel">
+        <div class="gb-panel-hd">
+          <span>Curves</span>
+          <button class="btn" id="gb-add-curve" style="padding:.2rem .65rem;font-size:.75rem">+ Add</button>
+        </div>
+        <div class="gb-curve-list" id="gb-curve-list"></div>
+      </div>
+
+      <!-- Mini legend -->
+      <div class="gb-panel">
+        <div class="gb-panel-hd"><span>Active Curve Expression</span></div>
+        <div style="padding:.65rem .85rem">
+          <div class="gb-expr-display" id="gb-expr-display">r = _</div>
+          <p style="font-size:.72rem;color:var(--muted)">Click a curve above to edit it. Build its expression with the keyboard below.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expression Keyboard -->
+  <div class="gb-panel" style="margin-bottom:1.25rem">
+    <div class="gb-panel-hd"><span>Expression Keyboard</span><span style="font-size:.72rem;font-weight:400">θ is the angle variable</span></div>
+    <div style="padding:.85rem 1rem">
+
+      <!-- Presets -->
+      <div style="font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem">Quick Presets</div>
+      <div class="gb-presets">
+        <button class="gb-preset" data-preset="1+cos(t)">1+cos(θ) cardioid</button>
+        <button class="gb-preset" data-preset="cos(2*t)">cos(2θ) rose</button>
+        <button class="gb-preset" data-preset="sin(3*t)">sin(3θ) rose</button>
+        <button class="gb-preset" data-preset="1.5">circle r=1.5</button>
+        <button class="gb-preset" data-preset="0.5+cos(t)">limaçon</button>
+        <button class="gb-preset" data-preset="t/(2*pi)">spiral</button>
+        <button class="gb-preset" data-preset="sqrt(abs(cos(2*t)))">lemniscate</button>
+        <button class="gb-preset" data-preset="1+2*cos(t)">inner loop</button>
+        <button class="gb-preset" data-preset="2*sin(t)">circle shifted</button>
+        <button class="gb-preset" data-preset="cos(t)*sin(t)">peanut</button>
+      </div>
+
+      <!-- Keyboard rows -->
+      <div class="gb-keyboard">
+        <!-- Trig -->
+        <div class="gb-row trig-row">
+          <button class="gb-key trig" data-insert="sin(">sin</button>
+          <button class="gb-key trig" data-insert="cos(">cos</button>
+          <button class="gb-key trig" data-insert="tan(">tan</button>
+          <button class="gb-key trig" data-insert="csc(">csc</button>
+          <button class="gb-key trig" data-insert="sec(">sec</button>
+          <button class="gb-key trig" data-insert="cot(">cot</button>
+        </div>
+        <!-- Inverse + misc -->
+        <div class="gb-row func-row">
+          <button class="gb-key inv" data-insert="asin(">asin</button>
+          <button class="gb-key inv" data-insert="acos(">acos</button>
+          <button class="gb-key inv" data-insert="atan(">atan</button>
+          <button class="gb-key inv" data-insert="sqrt(">√</button>
+          <button class="gb-key inv" data-insert="abs(">|x|</button>
+          <button class="gb-key inv" data-insert="ln(">ln</button>
+        </div>
+        <!-- Row 7 8 9 -->
+        <div class="gb-row num-row">
+          <button class="gb-key num" data-insert="7">7</button>
+          <button class="gb-key num" data-insert="8">8</button>
+          <button class="gb-key num" data-insert="9">9</button>
+          <button class="gb-key op"  data-insert="/">÷</button>
+          <button class="gb-key op"  data-insert="^">xⁿ</button>
+          <button class="gb-key op"  data-insert="(">(</button>
+        </div>
+        <!-- Row 4 5 6 -->
+        <div class="gb-row num-row">
+          <button class="gb-key num" data-insert="4">4</button>
+          <button class="gb-key num" data-insert="5">5</button>
+          <button class="gb-key num" data-insert="6">6</button>
+          <button class="gb-key op"  data-insert="*">×</button>
+          <button class="gb-key const" data-insert="e">e</button>
+          <button class="gb-key op"  data-insert=")">)</button>
+        </div>
+        <!-- Row 1 2 3 -->
+        <div class="gb-row num-row">
+          <button class="gb-key num" data-insert="1">1</button>
+          <button class="gb-key num" data-insert="2">2</button>
+          <button class="gb-key num" data-insert="3">3</button>
+          <button class="gb-key op"  data-insert="+">+</button>
+          <button class="gb-key const" data-insert="pi">π</button>
+          <button class="gb-key const" data-insert="t">θ</button>
+        </div>
+        <!-- Row 0 . del clr apply -->
+        <div class="gb-row num-row">
+          <button class="gb-key num" data-insert="0" style="grid-column:span 2">0</button>
+          <button class="gb-key num" data-insert=".">.</button>
+          <button class="gb-key op"  data-insert="-">−</button>
+          <button class="gb-key action-del" id="gb-del-btn">⌫</button>
+          <button class="gb-key action-clr" id="gb-clr-btn">CLR</button>
+        </div>
+        <!-- Apply -->
+        <button class="gb-key action-apply" id="gb-apply-btn" style="width:100%;padding:.65rem">✓ Apply to Active Curve</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Area Between Curves -->
+  <div class="gb-area-panel">
+    <div class="gb-area-title">Area Between Two Curves</div>
+    <div class="gb-area-row">
+      <div class="gb-sel-wrap">
+        <div class="gb-sel-lbl">Outer curve (larger r)</div>
+        <select id="gb-outer-sel"></select>
+      </div>
+      <div class="gb-sel-wrap">
+        <div class="gb-sel-lbl">Inner curve (smaller r)</div>
+        <select id="gb-inner-sel"></select>
+      </div>
+    </div>
+    <div class="gb-area-row">
+      <div class="ctrl" style="flex:1">
+        <label>α start <span class="val" id="gb-area-a-val">0°</span></label>
+        <input type="range" id="gb-area-alpha" min="0" max="360" step="1" value="0">
+      </div>
+      <div class="ctrl" style="flex:1">
+        <label>β end <span class="val" id="gb-area-b-val">360°</span></label>
+        <input type="range" id="gb-area-beta" min="0" max="720" step="1" value="360">
+      </div>
+    </div>
+    <div class="gb-area-result">
+      <span class="slbl">Area between curves</span>
+      <span class="sval" id="gb-area-val">— select two curves —</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ §6 LINKS ═══════════════════ -->
+<section class="sec" id="links">
+  <div class="sec-hd">
+    <div class="sec-num">6</div>
     <div class="sec-title">Useful Resources</div>
   </div>
   <div class="links-grid">
@@ -1257,6 +1469,270 @@ function fmtRad(v) {
 
   syncSliders();
   draw();
+})();
+
+/* ══════════════════════════════════════════════
+   §5 — GRAPH BUILDER
+══════════════════════════════════════════════ */
+(function() {
+  const PALETTE = ['#a855f7','#22d3ee','#fbbf24','#22c55e','#f87171','#3b82f6','#fb923c','#e879f9'];
+
+  let curves = [
+    { id: 1, expr: '1+cos(t)', color: PALETTE[0], visible: true },
+    { id: 2, expr: 'cos(2*t)', color: PALETTE[1], visible: true },
+  ];
+  let nextId = 3;
+  let activeId = 1;
+  let currentExpr = '1+cos(t)';
+  let areaOuterId = null, areaInnerId = null;
+  let areaAlpha = 0, areaBeta = 2*Math.PI;
+
+  const canvas = document.getElementById('gbCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2;
+  const sc = 88;
+
+  /* ── eval ── */
+  function evalR(expr, t) {
+    try {
+      const safe = expr.replace(/\^/g, '**');
+      const fn = new Function('t', `
+        const sin=Math.sin,cos=Math.cos,tan=Math.tan,
+              csc=x=>1/Math.sin(x),sec=x=>1/Math.cos(x),cot=x=>Math.cos(x)/Math.sin(x),
+              asin=Math.asin,acos=Math.acos,atan=Math.atan,
+              sqrt=Math.sqrt,abs=Math.abs,ln=Math.log,
+              pi=Math.PI,e=Math.E;
+        return +(${safe});
+      `);
+      const v = fn(t);
+      return isFinite(v) ? v : NaN;
+    } catch(_) { return NaN; }
+  }
+
+  function isValid(expr) {
+    if (!expr) return false;
+    const v1 = evalR(expr, 0), v2 = evalR(expr, Math.PI/3);
+    return !isNaN(v1) && !isNaN(v2);
+  }
+
+  /* ── drawing ── */
+  function drawAll() {
+    ctx.clearRect(0, 0, W, H);
+    drawGrid(ctx, cx, cy, sc, 3.5, W, H);
+
+    // shaded area between
+    const outer = areaOuterId ? curves.find(c => c.id === areaOuterId) : null;
+    const inner = areaInnerId ? curves.find(c => c.id === areaInnerId) : null;
+    if (outer && inner && outer.visible && inner.visible) {
+      const steps = 900;
+      ctx.save();
+      ctx.fillStyle = 'rgba(251,191,36,0.18)';
+      ctx.beginPath();
+      // outer boundary forward
+      for (let i = 0; i <= steps; i++) {
+        const t = areaAlpha + (i/steps)*(areaBeta - areaAlpha);
+        const r = Math.max(0, evalR(outer.expr, t));
+        const [x,y] = polToXY(r, t, cx, cy, sc);
+        i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      // inner boundary reverse
+      for (let i = steps; i >= 0; i--) {
+        const t = areaAlpha + (i/steps)*(areaBeta - areaAlpha);
+        const r = Math.max(0, evalR(inner.expr, t));
+        const [x,y] = polToXY(r, t, cx, cy, sc);
+        ctx.lineTo(x,y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // draw all curves
+    for (const curve of curves) {
+      if (!curve.visible) continue;
+      ctx.save();
+      ctx.strokeStyle = curve.color;
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = curve.color;
+      ctx.shadowBlur = 5;
+      ctx.beginPath();
+      let first = true;
+      for (let i = 0; i <= 1400; i++) {
+        const t = (i/1400)*2*Math.PI;
+        const r = evalR(curve.expr, t);
+        if (isNaN(r) || r < 0) { first = true; continue; }
+        const [x,y] = polToXY(r, t, cx, cy, sc);
+        first ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+        first = false;
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.restore();
+    }
+
+    updateAreaStat();
+  }
+
+  function updateAreaStat() {
+    const outer = areaOuterId ? curves.find(c => c.id === areaOuterId) : null;
+    const inner = areaInnerId ? curves.find(c => c.id === areaInnerId) : null;
+    const el = document.getElementById('gb-area-val');
+    if (!outer) { el.textContent = '— select outer curve —'; return; }
+    const a = Math.min(areaAlpha, areaBeta), b = Math.max(areaAlpha, areaBeta);
+    if (b - a < 0.001) { el.textContent = '0.00000'; return; }
+    const area = simpson(t => {
+      const ro = Math.max(0, evalR(outer.expr, t));
+      const ri = inner ? Math.max(0, evalR(inner.expr, t)) : 0;
+      return 0.5 * (ro*ro - ri*ri);
+    }, a, b);
+    el.textContent = area.toFixed(5);
+  }
+
+  /* ── expression builder ── */
+  function insertText(text) {
+    currentExpr += text;
+    syncDisplay();
+  }
+
+  function deleteLast() {
+    const m = currentExpr.match(/(sin\(|cos\(|tan\(|csc\(|sec\(|cot\(|asin\(|acos\(|atan\(|sqrt\(|abs\(|ln\()$/);
+    currentExpr = m ? currentExpr.slice(0, -m[0].length) : currentExpr.slice(0, -1);
+    syncDisplay();
+  }
+
+  function syncDisplay() {
+    const el = document.getElementById('gb-expr-display');
+    const pretty = currentExpr
+      .replace(/\*/g,'·').replace(/\bpi\b/g,'π').replace(/\bt\b/g,'θ');
+    el.textContent = 'r = ' + (pretty || '▮');
+    el.classList.toggle('invalid', currentExpr.length > 0 && !isValid(currentExpr));
+    document.getElementById('gb-apply-btn').style.opacity = isValid(currentExpr) ? '1' : '0.45';
+    // live preview on active curve
+    const curve = curves.find(c => c.id === activeId);
+    if (curve && isValid(currentExpr)) { curve.expr = currentExpr; drawAll(); }
+  }
+
+  function applyExpr() {
+    const curve = curves.find(c => c.id === activeId);
+    if (curve && isValid(currentExpr)) {
+      curve.expr = currentExpr;
+      renderList();
+      drawAll();
+      const btn = document.getElementById('gb-apply-btn');
+      btn.textContent = '✓ Applied!';
+      setTimeout(() => { btn.textContent = '✓ Apply to Active Curve'; }, 1200);
+    }
+  }
+
+  /* ── curve list ── */
+  function formatExpr(expr) {
+    return 'r = ' + expr.replace(/\*/g,'·').replace(/\bpi\b/g,'π').replace(/\bt\b/g,'θ');
+  }
+
+  function renderList() {
+    const container = document.getElementById('gb-curve-list');
+    container.innerHTML = '';
+    curves.forEach((curve, idx) => {
+      const div = document.createElement('div');
+      div.className = 'gb-curve-item' + (curve.id === activeId ? ' active' : '');
+      div.innerHTML = `
+        <div class="gb-swatch" style="background:${curve.color}"></div>
+        <div class="gb-curve-expr" title="${formatExpr(curve.expr)}">${formatExpr(curve.expr)}</div>
+        <div class="gb-curve-actions">
+          <button class="gb-icon-btn" title="Toggle" onclick="gbVis(${curve.id})">${curve.visible ? '●' : '○'}</button>
+          <button class="gb-icon-btn" title="Up"    onclick="gbMov(${curve.id},-1)" ${idx===0?'disabled':''}>↑</button>
+          <button class="gb-icon-btn" title="Down"  onclick="gbMov(${curve.id},1)"  ${idx===curves.length-1?'disabled':''}>↓</button>
+          <button class="gb-icon-btn del" title="Delete" onclick="gbDel(${curve.id})">✕</button>
+        </div>`;
+      div.querySelector('.gb-curve-expr').addEventListener('click', () => setActive(curve.id));
+      div.querySelector('.gb-swatch').addEventListener('click', () => setActive(curve.id));
+      container.appendChild(div);
+    });
+    refreshSelects();
+  }
+
+  function refreshSelects() {
+    const os = document.getElementById('gb-outer-sel');
+    const is_ = document.getElementById('gb-inner-sel');
+    const makeOpts = (selId, includeNone) =>
+      (includeNone ? '<option value="">None (pole)</option>' : '') +
+      curves.map((c,i) => `<option value="${c.id}" ${c.id===selId?'selected':''}>${i+1}. ${formatExpr(c.expr)}</option>`).join('');
+    os.innerHTML = '<option value="">— select —</option>' + makeOpts(areaOuterId, false);
+    is_.innerHTML = makeOpts(areaInnerId, true);
+  }
+
+  function setActive(id) {
+    activeId = id;
+    const c = curves.find(c => c.id === id);
+    if (c) { currentExpr = c.expr; syncDisplay(); }
+    renderList();
+  }
+
+  /* ── global handlers ── */
+  window.gbVis = id => { const c=curves.find(c=>c.id===id); if(c){c.visible=!c.visible;renderList();drawAll();} };
+  window.gbMov = (id, d) => {
+    const i = curves.findIndex(c=>c.id===id);
+    const j = i+d;
+    if(j<0||j>=curves.length) return;
+    [curves[i],curves[j]]=[curves[j],curves[i]];
+    renderList(); drawAll();
+  };
+  window.gbDel = id => {
+    curves = curves.filter(c=>c.id!==id);
+    if(curves.length===0){ curves.push({id:nextId++,expr:'1',color:PALETTE[0],visible:true}); }
+    if(activeId===id) setActive(curves[0].id);
+    renderList(); drawAll();
+  };
+
+  /* ── event wiring ── */
+  document.getElementById('gb-add-curve').addEventListener('click', () => {
+    const color = PALETTE[curves.length % PALETTE.length];
+    const nc = { id: nextId++, expr: '1', color, visible: true };
+    curves.push(nc);
+    setActive(nc.id);
+    renderList(); drawAll();
+  });
+
+  document.getElementById('gb-apply-btn').addEventListener('click', applyExpr);
+  document.getElementById('gb-del-btn').addEventListener('click', deleteLast);
+  document.getElementById('gb-clr-btn').addEventListener('click', () => { currentExpr=''; syncDisplay(); });
+
+  // keyboard keys
+  document.querySelectorAll('.gb-key[data-insert]').forEach(btn => {
+    btn.addEventListener('click', () => insertText(btn.dataset.insert));
+  });
+
+  // presets
+  document.querySelectorAll('.gb-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentExpr = btn.dataset.preset;
+      syncDisplay();
+    });
+  });
+
+  // area controls
+  document.getElementById('gb-outer-sel').addEventListener('change', e => {
+    areaOuterId = e.target.value ? +e.target.value : null; drawAll();
+  });
+  document.getElementById('gb-inner-sel').addEventListener('change', e => {
+    areaInnerId = e.target.value ? +e.target.value : null; drawAll();
+  });
+  document.getElementById('gb-area-alpha').addEventListener('input', e => {
+    areaAlpha = +e.target.value * Math.PI/180;
+    document.getElementById('gb-area-a-val').textContent = e.target.value + '°';
+    drawAll();
+  });
+  document.getElementById('gb-area-beta').addEventListener('input', e => {
+    areaBeta = +e.target.value * Math.PI/180;
+    document.getElementById('gb-area-b-val').textContent = e.target.value + '°';
+    drawAll();
+  });
+
+  // init
+  renderList();
+  syncDisplay();
+  drawAll();
 })();
 </script>
 </body>
