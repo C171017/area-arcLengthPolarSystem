@@ -1497,6 +1497,7 @@ function fmtRad(v) {
   /* ── normalize display expression to JS ── */
   function normalize(expr) {
     return expr
+      .replace(/^r\s*=\s*/i, '')   // strip accidental "r = " prefix
       .replace(/θ/g, 't')
       .replace(/π/g, 'Math.PI')
       .replace(/·/g, '*')
@@ -1681,7 +1682,7 @@ function fmtRad(v) {
 
   /* ── curve list ── */
   function fmtExpr(expr) {
-    return 'r = ' + expr;
+    return 'r = ' + expr.replace(/^r\s*=\s*/i, '');
   }
 
   function renderList() {
@@ -1745,6 +1746,11 @@ function fmtRad(v) {
     drawAll();
   };
 
+  /* ── prevent focus-steal: mousedown preventDefault keeps textarea cursor intact ── */
+  function noFocusSteal(el) {
+    el.addEventListener('mousedown', e => e.preventDefault());
+  }
+
   /* ── event wiring ── */
   document.getElementById('gb-add-curve').addEventListener('click', () => {
     const nc = { id: nextId++, expr: '1', color: PALETTE[curves.length % PALETTE.length], visible: true };
@@ -1753,22 +1759,28 @@ function fmtRad(v) {
     renderList(); drawAll();
   });
 
-  document.getElementById('gb-apply-btn').addEventListener('click', applyExpr);
-  document.getElementById('gb-del-btn').addEventListener('click', smartDelete);
-  document.getElementById('gb-clr-btn').addEventListener('click', () => {
-    ta().value = ''; ta().focus(); syncFromTA();
-  });
+  // Apply / delete / clear — prevent focus-steal so cursor position survives
+  const applyBtn = document.getElementById('gb-apply-btn');
+  const delBtn   = document.getElementById('gb-del-btn');
+  const clrBtn   = document.getElementById('gb-clr-btn');
+  noFocusSteal(applyBtn); applyBtn.addEventListener('click', applyExpr);
+  noFocusSteal(delBtn);   delBtn.addEventListener('click', smartDelete);
+  noFocusSteal(clrBtn);   clrBtn.addEventListener('click', () => { ta().value = ''; ta().focus(); syncFromTA(); });
 
-  // keyboard button clicks — insert at cursor with implicit mul
+  // keyboard key buttons — preserve cursor, then insert at that cursor position
   document.querySelectorAll('.gb-key[data-insert]').forEach(btn => {
+    noFocusSteal(btn);
     btn.addEventListener('click', () => insertAtCursor(btn.dataset.insert));
   });
 
-  // preset clicks — replace entire expression
+  // preset clicks — replace entire expression (cursor position irrelevant here)
   document.querySelectorAll('.gb-preset').forEach(btn => {
+    noFocusSteal(btn);
     btn.addEventListener('click', () => {
       ta().value = btn.dataset.preset;
       ta().focus();
+      const len = ta().value.length;
+      ta().setSelectionRange(len, len);
       syncFromTA();
     });
   });
